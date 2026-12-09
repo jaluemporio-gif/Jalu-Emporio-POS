@@ -1682,6 +1682,13 @@
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
 
+      function isSaleSettled(sale) {
+        if (!sale || sale.method !== 'Fiado') return true;
+        const f = (state.fiados || []).find(x => x.saleId === sale.id);
+        if (!f) return true;
+        return (Number(f.paidAmount) || 0) >= (Number(f.total) || 0);
+      }
+
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -2504,15 +2511,16 @@
         const methodFilter = document.getElementById('rep-method-filter').value;
         const cutoff = getPeriodCutoff(period);
 
+        const settledSales = state.sales.filter(isSaleSettled);
         const periodSales = isDayMode
-          ? state.sales.filter(s => toLocalYMD(s.date) === datePicker.value)
+          ? settledSales.filter(s => toLocalYMD(s.date) === datePicker.value)
           : (isMonthMode
-              ? state.sales.filter(s => {
+              ? settledSales.filter(s => {
                   const d = new Date(s.date);
                   const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
                   return ym === monthPicker.value;
                 })
-              : state.sales.filter(s => new Date(s.date).getTime() >= cutoff));
+              : settledSales.filter(s => new Date(s.date).getTime() >= cutoff));
         const totalSales = periodSales.reduce((s, x) => s + x.total, 0);
         const totalCost = periodSales.reduce((s, x) => s + (x.totalCost || 0), 0);
         const profit = totalSales - totalCost;
@@ -2808,14 +2816,15 @@
           monthPicker.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
         }
         const cutoff = getPeriodCutoff(period);
+        const settledSales = state.sales.filter(isSaleSettled);
         const periodSales = isDayMode
-          ? state.sales.filter(s => toLocalYMD(s.date) === datePicker.value)
+          ? settledSales.filter(s => toLocalYMD(s.date) === datePicker.value)
           : (isMonthMode
-              ? state.sales.filter(s => {
+              ? settledSales.filter(s => {
                   const d = new Date(s.date);
                   return (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')) === monthPicker.value;
                 })
-              : state.sales.filter(s => new Date(s.date).getTime() >= cutoff));
+              : settledSales.filter(s => new Date(s.date).getTime() >= cutoff));
 
         const totalRev = periodSales.reduce((s, x) => s + x.total, 0);
         const totalCost = periodSales.reduce((s, x) => s + (x.totalCost || 0), 0);
@@ -3649,7 +3658,8 @@
         saveState();
         document.getElementById('fiado-pay-modal').classList.add('hidden');
         renderFiados();
-        showToast('Abono registrado');
+        const isFullyPaid = (Number(f.paidAmount) || 0) >= (Number(f.total) || 0);
+        showToast(isFullyPaid ? 'Fiado pagado por completo · Ya aparece en Resumen y Dashboard' : 'Abono registrado');
       });
 
       // Merma Events
