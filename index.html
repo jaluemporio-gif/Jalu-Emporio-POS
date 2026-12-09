@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jalu Emporio — Ventas, Compras e Inventario</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
-  <meta name="theme-color" content="#059669" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -146,6 +143,11 @@
           <select id="pos-category-filter" class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="ALL">Todas las categorías</option>
           </select>
+          <button id="pos-web-orders-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+            <i data-lucide="globe" class="w-4 h-4 text-emerald-600"></i>
+            <span>Pedidos Web</span>
+            <span id="web-orders-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px]">0</span>
+          </button>
         </div>
 
         <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -460,7 +462,9 @@
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-semibold text-slate-900">Historial de Compras</h3>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="pur-date-filter" type="date" title="Filtrar compras por día específico"
+                class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               <input id="pur-month-filter" type="month" title="Filtrar compras por mes"
                 class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               <button id="pur-month-clear" type="button" class="hidden text-xs text-emerald-700 hover:underline">Ver todos</button>
@@ -498,12 +502,14 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="rep-period" class="px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="today">Hoy</option>
+            <option value="day">Día específico</option>
             <option value="7days" selected>Últimos 7 días</option>
             <option value="30days">Últimos 30 días</option>
             <option value="month">Mes específico</option>
             <option value="all">Todo el historial</option>
           </select>
-          <input id="rep-month-picker" type="month" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="rep-date-picker" type="date" title="Elegir día específico" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="rep-month-picker" type="month" title="Elegir mes específico" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       </div>
 
@@ -722,12 +728,14 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="dash-period" class="px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="today">Hoy</option>
+            <option value="day">Día específico</option>
             <option value="7days">Últimos 7 días</option>
             <option value="30days" selected>Últimos 30 días</option>
             <option value="month">Mes específico</option>
             <option value="all">Todo el historial</option>
           </select>
-          <input id="dash-month-picker" type="month" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="dash-date-picker" type="date" title="Elegir día específico" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="dash-month-picker" type="month" title="Elegir mes específico" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <button id="dash-export-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
             <i data-lucide="download" class="w-4 h-4"></i> Descargar Dashboard (.xlsx)
           </button>
@@ -869,10 +877,14 @@
             </div>
           </div>
 
-          <div class="flex gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="cfg-store-name" type="text" placeholder="Nombre de tu negocio"
-              class="flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button id="cfg-save-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">Guardar</button>
+              class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="flex gap-2">
+              <input id="cfg-whatsapp" type="text" placeholder="WhatsApp (ej: 56974087262)"
+                class="flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="cfg-save-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">Guardar</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -972,6 +984,31 @@
             </div>
           </div>
           <p id="prod-ws-hint" class="text-[11px] text-emerald-700 hidden"></p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="prod-image-box" class="w-14 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="prod-image-preview" src="" alt="Vista previa" class="hidden w-full h-full object-cover" />
+                <i id="prod-image-placeholder" data-lucide="image" class="w-5 h-5 text-slate-300"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-700">Foto para tienda web (1 foto liviana)</p>
+                <p id="prod-image-meta" class="text-[11px] text-slate-500">Se comprime automáticamente al subirla.</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <label for="prod-image-file" class="cursor-pointer px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">
+                    Subir / Cámara
+                  </label>
+                  <input id="prod-image-file" type="file" accept="image/*" class="hidden" />
+                  <button id="prod-image-clear" type="button" class="hidden px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-medium">Quitar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1 border-t border-slate-200/70">
+            <input id="prod-show-store" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span>Mostrar en tienda web (solo se publica si tiene stock &gt; 0)</span>
+          </label>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1093,6 +1130,20 @@
         <button id="fp-cancel-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
         <button id="fp-save-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Guardar Abono</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Web Orders Modal -->
+  <div id="web-orders-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="globe" class="w-5 h-5 text-emerald-600"></i>
+          <h3 class="font-bold text-slate-900 text-base">Pedidos desde Tienda Web</h3>
+        </div>
+        <button id="wo-close-btn" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="wo-list" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -1398,6 +1449,8 @@
       let fbDb = null;
       let currentUser = null;
       let unsubscribeSnapshot = null;
+      let unsubscribeWebOrders = null;
+      let webOrders = [];
       let isApplyingRemote = false;
 
       try {
@@ -1441,9 +1494,86 @@
             ...state,
             updatedAt: Date.now()
           });
+          // Also publish sanitized public catalog (NO costs, NO sales, NO fiados; only visible & in-stock items)
+          const publicProducts = (state.products || [])
+            .filter(p => p.showInStore !== false && getProductStock(p) > 0)
+            .map(p => ({
+              id: p.id,
+              sku: p.sku || '',
+              name: p.name,
+              category: p.category || 'General',
+              price: Number(p.price) || 0,
+              stock: getProductStock(p),
+              image: p.image || '',
+              showInStore: true,
+              wholesaleMin: Number(p.wholesaleMin) || 0,
+              wholesaleMax: Number(p.wholesaleMax) || 0,
+              wholesalePrice: Number(p.wholesalePrice) || 0,
+              wholesaleMin2: Number(p.wholesaleMin2) || 0,
+              wholesalePrice2: Number(p.wholesalePrice2) || 0,
+              variants: Array.isArray(p.variants) ? p.variants.filter(v => (Number(v.stock) || 0) > 0).map(v => ({
+                id: v.id,
+                name: v.name,
+                sku: v.sku || '',
+                price: Number(v.price) || Number(p.price) || 0,
+                stock: Number(v.stock) || 0,
+                wholesaleMin: Number(v.wholesaleMin) || 0,
+                wholesaleMax: Number(v.wholesaleMax) || 0,
+                wholesalePrice: Number(v.wholesalePrice) || 0,
+                wholesaleMin2: Number(v.wholesaleMin2) || 0,
+                wholesalePrice2: Number(v.wholesalePrice2) || 0
+              })) : []
+            }));
+          if (JSON.stringify(publicProducts).length > 880000) {
+            showToast('Aviso: muchas fotos en catálogo web; considera ocultar productos o quitar fotos antiguas.');
+          }
+          await fbDb.collection('catalog').doc(currentUser.uid).set({
+            storeName: (state.settings && state.settings.storeName) || 'Jalu Emporio',
+            whatsapp: (state.settings && state.settings.whatsapp) || '56974087262',
+            products: publicProducts,
+            updatedAt: Date.now()
+          });
         } catch (err) {
           showToast('Error al sincronizar con la nube (revisa las reglas de Firestore)');
         }
+      }
+
+      function renderWebOrdersModal() {
+        const badge = document.getElementById('web-orders-badge');
+        if (badge) {
+          badge.textContent = webOrders.length;
+          badge.classList.toggle('hidden', webOrders.length === 0);
+        }
+        const list = document.getElementById('wo-list');
+        if (!list) return;
+        if (!currentUser) {
+          list.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Inicia sesión en <b>Sincronizar</b> para recibir pedidos de tu tienda web.</p>';
+          return;
+        }
+        if (webOrders.length === 0) {
+          list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No hay pedidos web pendientes.</p>';
+          return;
+        }
+        list.innerHTML = webOrders.map(o => `
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-900">${escapeHtml(o.customerName || 'Cliente Web')}</span>
+              <span class="text-slate-500">${fmtDate(o.date || new Date().toISOString())}</span>
+            </div>
+            ${o.customerPhone ? `<div class="text-slate-600">Tel: ${escapeHtml(o.customerPhone)}</div>` : ''}
+            ${o.note ? `<div class="text-slate-600 italic">"${escapeHtml(o.note)}"</div>` : ''}
+            <div class="space-y-0.5 border-t border-slate-200 pt-1.5">
+              ${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.qty}x ${escapeHtml(i.name)}</span><span class="font-medium">${fmtMoney(i.price * i.qty)}</span></div>`).join('')}
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200">
+              <span class="font-bold text-sm text-emerald-700">Total: ${fmtMoney(o.total)}</span>
+              <div class="flex gap-1.5">
+                <button data-wo-dismiss="${o._docId}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Descartar</button>
+                <button data-wo-approve="${o._docId}" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Aprobar y Descontar Stock</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
       }
 
       function attachCloudListener(user) {
@@ -1452,6 +1582,19 @@
           unsubscribeSnapshot();
           unsubscribeSnapshot = null;
         }
+        if (unsubscribeWebOrders) {
+          unsubscribeWebOrders();
+          unsubscribeWebOrders = null;
+        }
+        try {
+          unsubscribeWebOrders = fbDb.collection('web_orders')
+            .where('storeUid', '==', user.uid)
+            .where('status', '==', 'pending')
+            .onSnapshot(snap => {
+              webOrders = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+              renderWebOrdersModal();
+            }, () => {});
+        } catch (e) {}
         const docRef = fbDb.collection('stores').doc(user.uid);
         unsubscribeSnapshot = docRef.onSnapshot(async doc => {
           if (!doc.exists) {
@@ -1531,6 +1674,12 @@
       function fmtDate(iso) {
         const d = new Date(iso);
         return d.toLocaleDateString('es-CL') + ' ' + d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function toLocalYMD(iso) {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
 
       function showToast(msg) {
@@ -2136,6 +2285,64 @@
         `).join('');
       }
 
+      let modalImageData = '';
+
+      function updateProdImagePreview(dataUrl, sizeLabel = '') {
+        modalImageData = dataUrl || '';
+        const img = document.getElementById('prod-image-preview');
+        const ph = document.getElementById('prod-image-placeholder');
+        const clr = document.getElementById('prod-image-clear');
+        const meta = document.getElementById('prod-image-meta');
+        if (modalImageData) {
+          img.src = modalImageData;
+          img.classList.remove('hidden');
+          ph.classList.add('hidden');
+          clr.classList.remove('hidden');
+          const kb = Math.round((modalImageData.length * 3) / 4 / 1024);
+          meta.textContent = sizeLabel || `Foto lista (~${kb} KB)`;
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          ph.classList.remove('hidden');
+          clr.classList.add('hidden');
+          meta.textContent = 'Se comprime automáticamente al subirla.';
+        }
+      }
+
+      function compressImageFile(file, maxSide = 420, quality = 0.65) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
       function openProductModal(prod = null) {
         document.getElementById('prod-modal-title').textContent = prod ? 'Editar Producto' : 'Nuevo Producto';
         document.getElementById('prod-id').value = prod ? prod.id : '';
@@ -2152,6 +2359,9 @@
         updateWholesaleHint();
         document.getElementById('prod-stock').value = prod ? getProductStock(prod) : 0;
         document.getElementById('prod-min').value = prod ? prod.minStock : 5;
+        updateProdImagePreview(prod && prod.image ? prod.image : '');
+        document.getElementById('prod-image-file').value = '';
+        document.getElementById('prod-show-store').checked = prod ? (prod.showInStore !== false) : true;
         modalVariants = prod && Array.isArray(prod.variants) ? prod.variants.map(v => ({ ...v })) : [];
         renderModalVariants();
         document.getElementById('product-modal').classList.remove('hidden');
@@ -2228,15 +2438,18 @@
         document.getElementById('pur-draft-total').textContent = fmtMoney(draftTotal);
         document.getElementById('pur-save-btn').disabled = purchaseDraft.length === 0;
 
+        const purDate = document.getElementById('pur-date-filter').value;
         const purMonth = document.getElementById('pur-month-filter').value;
-        document.getElementById('pur-month-clear').classList.toggle('hidden', !purMonth);
-        const filteredPurchases = purMonth
-          ? state.purchases.filter(p => {
-              const d = new Date(p.date);
-              const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-              return ym === purMonth;
-            })
-          : state.purchases;
+        document.getElementById('pur-month-clear').classList.toggle('hidden', !purDate && !purMonth);
+        const filteredPurchases = purDate
+          ? state.purchases.filter(p => toLocalYMD(p.date) === purDate)
+          : (purMonth
+              ? state.purchases.filter(p => {
+                  const d = new Date(p.date);
+                  const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                  return ym === purMonth;
+                })
+              : state.purchases);
 
         document.getElementById('pur-count-label').textContent = filteredPurchases.length + ' registros';
         const histBody = document.getElementById('pur-history-body');
@@ -2274,9 +2487,15 @@
 
       function renderReports() {
         const period = document.getElementById('rep-period').value;
+        const datePicker = document.getElementById('rep-date-picker');
         const monthPicker = document.getElementById('rep-month-picker');
+        const isDayMode = period === 'day';
         const isMonthMode = period === 'month';
+        datePicker.classList.toggle('hidden', !isDayMode);
         monthPicker.classList.toggle('hidden', !isMonthMode);
+        if (isDayMode && !datePicker.value) {
+          datePicker.value = toLocalYMD(new Date().toISOString());
+        }
         if (isMonthMode && !monthPicker.value) {
           const now = new Date();
           monthPicker.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
@@ -2285,13 +2504,15 @@
         const methodFilter = document.getElementById('rep-method-filter').value;
         const cutoff = getPeriodCutoff(period);
 
-        const periodSales = isMonthMode
-          ? state.sales.filter(s => {
-              const d = new Date(s.date);
-              const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-              return ym === monthPicker.value;
-            })
-          : state.sales.filter(s => new Date(s.date).getTime() >= cutoff);
+        const periodSales = isDayMode
+          ? state.sales.filter(s => toLocalYMD(s.date) === datePicker.value)
+          : (isMonthMode
+              ? state.sales.filter(s => {
+                  const d = new Date(s.date);
+                  const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                  return ym === monthPicker.value;
+                })
+              : state.sales.filter(s => new Date(s.date).getTime() >= cutoff));
         const totalSales = periodSales.reduce((s, x) => s + x.total, 0);
         const totalCost = periodSales.reduce((s, x) => s + (x.totalCost || 0), 0);
         const profit = totalSales - totalCost;
@@ -2573,20 +2794,28 @@
       // ---- RENDER DASHBOARD ----
       function renderDashboard() {
         const period = document.getElementById('dash-period').value;
+        const datePicker = document.getElementById('dash-date-picker');
         const monthPicker = document.getElementById('dash-month-picker');
+        const isDayMode = period === 'day';
         const isMonthMode = period === 'month';
+        datePicker.classList.toggle('hidden', !isDayMode);
         monthPicker.classList.toggle('hidden', !isMonthMode);
+        if (isDayMode && !datePicker.value) {
+          datePicker.value = toLocalYMD(new Date().toISOString());
+        }
         if (isMonthMode && !monthPicker.value) {
           const now = new Date();
           monthPicker.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
         }
         const cutoff = getPeriodCutoff(period);
-        const periodSales = isMonthMode
-          ? state.sales.filter(s => {
-              const d = new Date(s.date);
-              return (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')) === monthPicker.value;
-            })
-          : state.sales.filter(s => new Date(s.date).getTime() >= cutoff);
+        const periodSales = isDayMode
+          ? state.sales.filter(s => toLocalYMD(s.date) === datePicker.value)
+          : (isMonthMode
+              ? state.sales.filter(s => {
+                  const d = new Date(s.date);
+                  return (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')) === monthPicker.value;
+                })
+              : state.sales.filter(s => new Date(s.date).getTime() >= cutoff));
 
         const totalRev = periodSales.reduce((s, x) => s + x.total, 0);
         const totalCost = periodSales.reduce((s, x) => s + (x.totalCost || 0), 0);
@@ -2944,6 +3173,7 @@
       function renderAll() {
         document.getElementById('header-store-name').textContent = state.settings.storeName || 'Jalu Emporio';
         document.getElementById('cfg-store-name').value = state.settings.storeName || 'Jalu Emporio';
+        document.getElementById('cfg-whatsapp').value = state.settings.whatsapp || '56974087262';
         if (activeTab === 'pos') renderPOS();
         else if (activeTab === 'inventory') renderInventory();
         else if (activeTab === 'purchases') renderPurchases();
@@ -3102,6 +3332,20 @@
       document.getElementById('add-product-btn').addEventListener('click', () => openProductModal(null));
       document.getElementById('prod-modal-close').addEventListener('click', () => document.getElementById('product-modal').classList.add('hidden'));
       document.getElementById('prod-cancel-btn').addEventListener('click', () => document.getElementById('product-modal').classList.add('hidden'));
+      document.getElementById('prod-image-file').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file, 420, 0.65);
+          updateProdImagePreview(dataUrl);
+        } catch (err) {
+          showToast('No se pudo procesar la imagen');
+        }
+      });
+      document.getElementById('prod-image-clear').addEventListener('click', () => {
+        document.getElementById('prod-image-file').value = '';
+        updateProdImagePreview('');
+      });
       document.getElementById('inv-table-body').addEventListener('click', e => {
         const editBtn = e.target.closest('[data-edit-prod]');
         const delBtn = e.target.closest('[data-del-prod]');
@@ -3186,6 +3430,8 @@
           price: Number(document.getElementById('prod-price').value) || 0,
           stock: computedStock,
           minStock: Math.max(0, Number(document.getElementById('prod-min').value) || 0),
+          image: modalImageData || '',
+          showInStore: document.getElementById('prod-show-store').checked,
           wholesaleMin: Math.max(0, Number(document.getElementById('prod-ws1-min').value) || 0),
           wholesaleMax: Math.max(0, Number(document.getElementById('prod-ws1-max').value) || 0),
           wholesalePrice: Math.max(0, Number(document.getElementById('prod-ws1-price').value) || 0),
@@ -3348,10 +3594,12 @@
 
       // Reports Events
       document.getElementById('rep-period').addEventListener('change', renderReports);
+      document.getElementById('rep-date-picker').addEventListener('change', renderReports);
       document.getElementById('rep-month-picker').addEventListener('change', renderReports);
       document.getElementById('rep-method-filter').addEventListener('change', renderReports);
       document.getElementById('rep-ticket-search').addEventListener('input', renderReports);
       document.getElementById('dash-period').addEventListener('change', renderDashboard);
+      document.getElementById('dash-date-picker').addEventListener('change', renderDashboard);
       document.getElementById('dash-month-picker').addEventListener('change', renderDashboard);
       document.getElementById('dash-search').addEventListener('input', renderDashboard);
       document.getElementById('dash-export-btn').addEventListener('click', exportDashboardExcel);
@@ -3484,8 +3732,20 @@
             ? `Movido a Punto de Venta como "(Liquidación)" a ${fmtMoney(liqPrice)}`
             : 'Merma registrada como pérdida'));
       });
-      document.getElementById('pur-month-filter').addEventListener('change', renderPurchases);
+      document.getElementById('pur-date-filter').addEventListener('change', () => {
+        if (document.getElementById('pur-date-filter').value) {
+          document.getElementById('pur-month-filter').value = '';
+        }
+        renderPurchases();
+      });
+      document.getElementById('pur-month-filter').addEventListener('change', () => {
+        if (document.getElementById('pur-month-filter').value) {
+          document.getElementById('pur-date-filter').value = '';
+        }
+        renderPurchases();
+      });
       document.getElementById('pur-month-clear').addEventListener('click', () => {
+        document.getElementById('pur-date-filter').value = '';
         document.getElementById('pur-month-filter').value = '';
         renderPurchases();
       });
@@ -3705,9 +3965,72 @@
 
       document.getElementById('cfg-save-btn').addEventListener('click', () => {
         state.settings.storeName = document.getElementById('cfg-store-name').value.trim() || 'Jalu Emporio';
+        state.settings.whatsapp = document.getElementById('cfg-whatsapp').value.replace(/\D/g, '') || '56974087262';
         saveState();
         renderAll();
-        showToast('Nombre del negocio actualizado');
+        showToast('Datos del negocio actualizados');
+      });
+
+      // Web Orders Events
+      document.getElementById('pos-web-orders-btn').addEventListener('click', () => {
+        renderWebOrdersModal();
+        document.getElementById('web-orders-modal').classList.remove('hidden');
+        refreshIcons();
+      });
+      document.getElementById('wo-close-btn').addEventListener('click', () => document.getElementById('web-orders-modal').classList.add('hidden'));
+      document.getElementById('wo-list').addEventListener('click', async e => {
+        const appBtn = e.target.closest('[data-wo-approve]');
+        const disBtn = e.target.closest('[data-wo-dismiss]');
+        if (disBtn && fbDb) {
+          await fbDb.collection('web_orders').doc(disBtn.dataset.woDismiss).update({ status: 'dismissed' });
+          showToast('Pedido web descartado');
+        } else if (appBtn && fbDb) {
+          const order = webOrders.find(x => x._docId === appBtn.dataset.woApprove);
+          if (!order) return;
+          let totalCost = 0;
+          (order.items || []).forEach(item => {
+            const p = state.products.find(x => x.id === item.productId);
+            if (!p) return;
+            let unitCost = p.cost || 0;
+            if (item.variantId && Array.isArray(p.variants)) {
+              const v = p.variants.find(x => x.id === item.variantId);
+              if (v) {
+                v.stock = Math.max(0, (Number(v.stock) || 0) - item.qty);
+                unitCost = Number(v.cost) || unitCost;
+              }
+              p.stock = getProductStock(p);
+            } else {
+              p.stock = Math.max(0, p.stock - item.qty);
+            }
+            item.cost = unitCost;
+            totalCost += unitCost * item.qty;
+          });
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          const d = new Date();
+          const ymd = d.getFullYear().toString() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+          let rand = '';
+          for (let i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+          const sale = {
+            id: `V-${ymd}-${rand}`,
+            date: new Date().toISOString(),
+            method: 'Transferencia',
+            discountType: 'pct',
+            discountValue: 0,
+            discountAmount: 0,
+            discountPct: 0,
+            subtotal: order.total,
+            total: order.total,
+            totalCost,
+            paid: order.total,
+            change: 0,
+            items: (order.items || []).map(i => ({ ...i }))
+          };
+          state.sales.unshift(sale);
+          saveState();
+          await fbDb.collection('web_orders').doc(order._docId).update({ status: 'approved', saleId: sale.id });
+          renderPOS();
+          showToast(`Pedido aprobado (${sale.id}) y stock descontado`);
+        }
       });
 
       document.getElementById('backup-json-btn').addEventListener('click', () => {
@@ -3826,9 +4149,6 @@
       }
 
       // Init
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
       updateCloudUI();
       switchTab('pos');
     })();
