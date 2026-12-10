@@ -470,11 +470,11 @@
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-semibold text-slate-900">Historial de Compras</h3>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="pur-date-filter" type="date" title="Filtrar compras por día específico"
-                class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <input id="pur-month-filter" type="month" title="Filtrar compras por mes"
-                class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button id="pur-month-clear" type="button" class="hidden text-xs text-emerald-700 hover:underline">Ver todos</button>
+              <button id="pur-range-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-700 transition">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span id="pur-range-label">Todo el historial</span>
+              </button>
+              <button id="pur-range-clear" type="button" class="hidden text-xs text-emerald-700 hover:underline">Ver todos</button>
               <span id="pur-count-label" class="text-xs text-slate-500">0 registros</span>
             </div>
           </div>
@@ -507,16 +507,11 @@
           <p class="text-sm text-slate-500">Analiza tus ingresos, ganancia bruta estimada y tickets emitidos.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="rep-period" class="px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="today">Hoy</option>
-            <option value="day">Día específico</option>
-            <option value="7days" selected>Últimos 7 días</option>
-            <option value="30days">Últimos 30 días</option>
-            <option value="month">Mes específico</option>
-            <option value="all">Todo el historial</option>
-          </select>
-          <input id="rep-date-picker" type="date" title="Elegir día específico" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input id="rep-month-picker" type="month" title="Elegir mes específico" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button id="rep-range-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-slate-700 shadow-xs transition">
+            <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+            <span id="rep-range-label">Últimos 7 días</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+          </button>
         </div>
       </div>
 
@@ -733,16 +728,11 @@
           <p class="text-sm text-slate-500">Descubre qué productos impulsan tus ingresos, su porcentaje de participación y rotación.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="dash-period" class="px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="today">Hoy</option>
-            <option value="day">Día específico</option>
-            <option value="7days">Últimos 7 días</option>
-            <option value="30days" selected>Últimos 30 días</option>
-            <option value="month">Mes específico</option>
-            <option value="all">Todo el historial</option>
-          </select>
-          <input id="dash-date-picker" type="date" title="Elegir día específico" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input id="dash-month-picker" type="month" title="Elegir mes específico" class="hidden px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button id="dash-range-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-slate-700 shadow-xs transition">
+            <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+            <span id="dash-range-label">Últimos 30 días</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+          </button>
           <button id="dash-export-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
             <i data-lucide="download" class="w-4 h-4"></i> Descargar Dashboard (.xlsx)
           </button>
@@ -888,7 +878,7 @@
             <input id="cfg-store-name" type="text" placeholder="Nombre de tu negocio"
               class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <div class="flex gap-2">
-              <input id="cfg-whatsapp" type="text" placeholder="WhatsApp (ej: 56974087262)"
+              <input id="cfg-whatsapp" type="text" placeholder="WhatsApp (ej: 56954362256)"
                 class="flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               <button id="cfg-save-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">Guardar</button>
             </div>
@@ -914,6 +904,60 @@
     </section>
 
   </main>
+
+  <!-- Loyverse-style Date Range Picker Modal -->
+  <div id="date-range-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+          <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i> Seleccionar fecha o período
+        </h3>
+        <button id="dr-close-btn" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-12">
+        <!-- Calendar Column -->
+        <div class="sm:col-span-7 p-4 space-y-3 border-b sm:border-b-0 sm:border-r border-slate-100">
+          <div class="flex items-center justify-between">
+            <button id="dr-prev-month" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <span id="dr-month-title" class="text-sm font-semibold text-slate-800 capitalize"></span>
+            <button id="dr-next-month" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+          <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-500">
+            <span>Do</span><span>Lu</span><span>Ma</span><span>Mié</span><span>Jue</span><span>Vi</span><span>Sáb</span>
+          </div>
+          <div id="dr-cal-grid" class="grid grid-cols-7 gap-y-1 text-center text-xs"></div>
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label for="dr-start-input" class="block text-[11px] text-slate-500 mb-0.5">Fecha de inicio</label>
+              <input id="dr-start-input" type="date" class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="dr-end-input" class="block text-[11px] text-slate-500 mb-0.5">Fecha de finalización</label>
+              <input id="dr-end-input" type="date" class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+        <!-- Presets Column -->
+        <div class="sm:col-span-5 p-3 bg-slate-50/60 flex flex-col justify-between gap-2">
+          <div id="dr-presets-list" class="space-y-0.5 text-xs">
+            <button type="button" data-dr-preset="today" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Hoy</button>
+            <button type="button" data-dr-preset="yesterday" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Ayer</button>
+            <button type="button" data-dr-preset="thisWeek" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Esta semana</button>
+            <button type="button" data-dr-preset="lastWeek" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Última semana</button>
+            <button type="button" data-dr-preset="thisMonth" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Este mes</button>
+            <button type="button" data-dr-preset="lastMonth" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Último mes</button>
+            <button type="button" data-dr-preset="7days" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Últimos 7 días</button>
+            <button type="button" data-dr-preset="30days" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Últimos 30 días</button>
+            <button type="button" data-dr-preset="all" class="dr-preset-btn w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-700 font-medium transition">Todo el historial</button>
+          </div>
+          <div class="flex gap-2 pt-2 border-t border-slate-200">
+            <button id="dr-cancel-btn" type="button" class="flex-1 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">Cancelar</button>
+            <button id="dr-apply-btn" type="button" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Aplicar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Product Modal -->
   <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
@@ -1536,7 +1580,7 @@
           }
           await fbDb.collection('catalog').doc(currentUser.uid).set({
             storeName: (state.settings && state.settings.storeName) || 'Jalu Emporio',
-            whatsapp: (state.settings && state.settings.whatsapp) || '56974087262',
+            whatsapp: (state.settings && state.settings.whatsapp) || '56954362256',
             products: publicProducts,
             updatedAt: Date.now()
           });
@@ -1694,6 +1738,167 @@
         const f = (state.fiados || []).find(x => x.saleId === sale.id);
         if (!f) return true;
         return (Number(f.paidAmount) || 0) >= (Number(f.total) || 0);
+      }
+
+      const PRESET_LABELS = {
+        today: 'Hoy',
+        yesterday: 'Ayer',
+        thisWeek: 'Esta semana',
+        lastWeek: 'Última semana',
+        thisMonth: 'Este mes',
+        lastMonth: 'Último mes',
+        '7days': 'Últimos 7 días',
+        '30days': 'Últimos 30 días',
+        all: 'Todo el historial'
+      };
+
+      function dateToYMD(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function fmtDMY(ymd) {
+        if (!ymd) return '';
+        const [y, m, d] = ymd.split('-');
+        return `${d}/${m}/${y}`;
+      }
+
+      function computePresetRange(preset) {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const addDays = (base, delta) => {
+          const dt = new Date(base);
+          dt.setDate(dt.getDate() + delta);
+          return dt;
+        };
+        if (preset === 'today') return { start: dateToYMD(today), end: dateToYMD(today) };
+        if (preset === 'yesterday') {
+          const y = addDays(today, -1);
+          return { start: dateToYMD(y), end: dateToYMD(y) };
+        }
+        if (preset === 'thisWeek') {
+          const dow = today.getDay() === 0 ? 6 : today.getDay() - 1;
+          return { start: dateToYMD(addDays(today, -dow)), end: dateToYMD(today) };
+        }
+        if (preset === 'lastWeek') {
+          const dow = today.getDay() === 0 ? 6 : today.getDay() - 1;
+          const thisMon = addDays(today, -dow);
+          return { start: dateToYMD(addDays(thisMon, -7)), end: dateToYMD(addDays(thisMon, -1)) };
+        }
+        if (preset === 'thisMonth') {
+          return { start: dateToYMD(new Date(today.getFullYear(), today.getMonth(), 1)), end: dateToYMD(today) };
+        }
+        if (preset === 'lastMonth') {
+          const first = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+          const last = new Date(today.getFullYear(), today.getMonth(), 0);
+          return { start: dateToYMD(first), end: dateToYMD(last) };
+        }
+        if (preset === '7days') return { start: dateToYMD(addDays(today, -6)), end: dateToYMD(today) };
+        if (preset === '30days') return { start: dateToYMD(addDays(today, -29)), end: dateToYMD(today) };
+        return { start: '', end: '' };
+      }
+
+      const dateFilters = {
+        purchases: { preset: 'all', ...computePresetRange('all') },
+        reports: { preset: '7days', ...computePresetRange('7days') },
+        dashboard: { preset: '30days', ...computePresetRange('30days') }
+      };
+
+      function matchesDateFilter(iso, f) {
+        if (!f || f.preset === 'all' || (!f.start && !f.end)) return true;
+        const ymd = toLocalYMD(iso);
+        if (!ymd) return false;
+        if (f.start && ymd < f.start) return false;
+        if (f.end && ymd > f.end) return false;
+        return true;
+      }
+
+      function formatRangeLabel(f) {
+        if (!f || f.preset === 'all' || (!f.start && !f.end)) return 'Todo el historial';
+        const span = f.start === f.end ? fmtDMY(f.start) : `${fmtDMY(f.start)} - ${fmtDMY(f.end)}`;
+        if (f.preset && f.preset !== 'custom' && PRESET_LABELS[f.preset]) {
+          return `${PRESET_LABELS[f.preset]} · ${span}`;
+        }
+        return span;
+      }
+
+      let drTargetKey = 'reports';
+      let drDraft = { preset: '7days', start: '', end: '' };
+      let drViewYear = new Date().getFullYear();
+      let drViewMonth = new Date().getMonth();
+      let drPickStep = 0;
+
+      function renderDateRangeModal() {
+        const monthDate = new Date(drViewYear, drViewMonth, 1);
+        document.getElementById('dr-month-title').textContent = monthDate.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+        document.getElementById('dr-start-input').value = drDraft.start || '';
+        document.getElementById('dr-end-input').value = drDraft.end || '';
+
+        document.querySelectorAll('.dr-preset-btn').forEach(btn => {
+          const active = btn.dataset.drPreset === drDraft.preset;
+          btn.classList.toggle('bg-emerald-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('hover:bg-emerald-50', !active);
+          btn.classList.toggle('text-slate-700', !active);
+        });
+
+        const firstDay = monthDate.getDay();
+        const daysInMonth = new Date(drViewYear, drViewMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(drViewYear, drViewMonth, 0).getDate();
+        const cells = [];
+        for (let i = firstDay - 1; i >= 0; i--) {
+          const d = new Date(drViewYear, drViewMonth - 1, prevMonthDays - i);
+          cells.push({ ymd: dateToYMD(d), num: prevMonthDays - i, outside: true });
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(drViewYear, drViewMonth, day);
+          cells.push({ ymd: dateToYMD(d), num: day, outside: false });
+        }
+        while (cells.length % 7 !== 0) {
+          const nextNum = cells.length - (firstDay + daysInMonth) + 1;
+          const d = new Date(drViewYear, drViewMonth + 1, nextNum);
+          cells.push({ ymd: dateToYMD(d), num: nextNum, outside: true });
+        }
+
+        const grid = document.getElementById('dr-cal-grid');
+        grid.innerHTML = cells.map(c => {
+          const isStart = drDraft.start && c.ymd === drDraft.start;
+          const isEnd = drDraft.end && c.ymd === drDraft.end;
+          const inRange = drDraft.start && drDraft.end && c.ymd >= drDraft.start && c.ymd <= drDraft.end;
+          let wrapCls = '';
+          if (inRange) wrapCls = 'bg-emerald-100';
+          if (isStart && isEnd) wrapCls = 'bg-transparent';
+          else if (isStart) wrapCls = 'bg-emerald-100 rounded-l-full';
+          else if (isEnd) wrapCls = 'bg-emerald-100 rounded-r-full';
+
+          let btnCls = 'w-8 h-8 mx-auto flex items-center justify-center rounded-full transition ';
+          if (isStart || isEnd) btnCls += 'bg-emerald-600 text-white font-bold shadow-xs';
+          else if (inRange) btnCls += 'text-emerald-950 font-medium hover:bg-emerald-200';
+          else if (c.outside) btnCls += 'text-slate-300 hover:bg-slate-100';
+          else btnCls += 'text-slate-700 hover:bg-slate-100';
+
+          return `<div class="${wrapCls}"><button type="button" data-dr-day="${c.ymd}" class="${btnCls}">${String(c.num).padStart(2, '0')}</button></div>`;
+        }).join('');
+      }
+
+      function openDateRangeModal(targetKey) {
+        drTargetKey = targetKey;
+        drDraft = { ...dateFilters[targetKey] };
+        drPickStep = 0;
+        const refYmd = drDraft.end || drDraft.start || dateToYMD(new Date());
+        const [y, m] = refYmd.split('-').map(Number);
+        drViewYear = y;
+        drViewMonth = m - 1;
+        renderDateRangeModal();
+        document.getElementById('date-range-modal').classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function applyDateRangeModal() {
+        dateFilters[drTargetKey] = { ...drDraft };
+        document.getElementById('date-range-modal').classList.add('hidden');
+        if (drTargetKey === 'purchases') renderPurchases();
+        else if (drTargetKey === 'reports') renderReports();
+        else if (drTargetKey === 'dashboard') renderDashboard();
       }
 
       function showToast(msg) {
@@ -2452,18 +2657,10 @@
         document.getElementById('pur-draft-total').textContent = fmtMoney(draftTotal);
         document.getElementById('pur-save-btn').disabled = purchaseDraft.length === 0;
 
-        const purDate = document.getElementById('pur-date-filter').value;
-        const purMonth = document.getElementById('pur-month-filter').value;
-        document.getElementById('pur-month-clear').classList.toggle('hidden', !purDate && !purMonth);
-        const filteredPurchases = purDate
-          ? state.purchases.filter(p => toLocalYMD(p.date) === purDate)
-          : (purMonth
-              ? state.purchases.filter(p => {
-                  const d = new Date(p.date);
-                  const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-                  return ym === purMonth;
-                })
-              : state.purchases);
+        const purFilter = dateFilters.purchases;
+        document.getElementById('pur-range-label').textContent = formatRangeLabel(purFilter);
+        document.getElementById('pur-range-clear').classList.toggle('hidden', purFilter.preset === 'all');
+        const filteredPurchases = state.purchases.filter(p => matchesDateFilter(p.date, purFilter));
 
         document.getElementById('pur-count-label').textContent = filteredPurchases.length + ' registros';
         const histBody = document.getElementById('pur-history-body');
@@ -2489,45 +2686,11 @@
       }
 
       // ---- RENDER REPORTS ----
-      function getPeriodCutoff(period) {
-        const now = new Date();
-        if (period === 'today') {
-          return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        }
-        if (period === '7days') return now.getTime() - 7 * 86400000;
-        if (period === '30days') return now.getTime() - 30 * 86400000;
-        return 0;
-      }
-
       function renderReports() {
-        const period = document.getElementById('rep-period').value;
-        const datePicker = document.getElementById('rep-date-picker');
-        const monthPicker = document.getElementById('rep-month-picker');
-        const isDayMode = period === 'day';
-        const isMonthMode = period === 'month';
-        datePicker.classList.toggle('hidden', !isDayMode);
-        monthPicker.classList.toggle('hidden', !isMonthMode);
-        if (isDayMode && !datePicker.value) {
-          datePicker.value = toLocalYMD(new Date().toISOString());
-        }
-        if (isMonthMode && !monthPicker.value) {
-          const now = new Date();
-          monthPicker.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-        }
-
+        const repFilter = dateFilters.reports;
+        document.getElementById('rep-range-label').textContent = formatRangeLabel(repFilter);
         const methodFilter = document.getElementById('rep-method-filter').value;
-        const cutoff = getPeriodCutoff(period);
-
-        const settledSales = state.sales.filter(isSaleSettled);
-        const periodSales = isDayMode
-          ? settledSales.filter(s => toLocalYMD(s.date) === datePicker.value)
-          : (isMonthMode
-              ? settledSales.filter(s => {
-                  const d = new Date(s.date);
-                  const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-                  return ym === monthPicker.value;
-                })
-              : settledSales.filter(s => new Date(s.date).getTime() >= cutoff));
+        const periodSales = state.sales.filter(s => isSaleSettled(s) && matchesDateFilter(s.date, repFilter));
         const totalSales = periodSales.reduce((s, x) => s + x.total, 0);
         const totalCost = periodSales.reduce((s, x) => s + (x.totalCost || 0), 0);
         const profit = totalSales - totalCost;
@@ -2808,30 +2971,9 @@
 
       // ---- RENDER DASHBOARD ----
       function renderDashboard() {
-        const period = document.getElementById('dash-period').value;
-        const datePicker = document.getElementById('dash-date-picker');
-        const monthPicker = document.getElementById('dash-month-picker');
-        const isDayMode = period === 'day';
-        const isMonthMode = period === 'month';
-        datePicker.classList.toggle('hidden', !isDayMode);
-        monthPicker.classList.toggle('hidden', !isMonthMode);
-        if (isDayMode && !datePicker.value) {
-          datePicker.value = toLocalYMD(new Date().toISOString());
-        }
-        if (isMonthMode && !monthPicker.value) {
-          const now = new Date();
-          monthPicker.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-        }
-        const cutoff = getPeriodCutoff(period);
-        const settledSales = state.sales.filter(isSaleSettled);
-        const periodSales = isDayMode
-          ? settledSales.filter(s => toLocalYMD(s.date) === datePicker.value)
-          : (isMonthMode
-              ? settledSales.filter(s => {
-                  const d = new Date(s.date);
-                  return (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')) === monthPicker.value;
-                })
-              : settledSales.filter(s => new Date(s.date).getTime() >= cutoff));
+        const dashFilter = dateFilters.dashboard;
+        document.getElementById('dash-range-label').textContent = formatRangeLabel(dashFilter);
+        const periodSales = state.sales.filter(s => isSaleSettled(s) && matchesDateFilter(s.date, dashFilter));
 
         const totalRev = periodSales.reduce((s, x) => s + x.total, 0);
         const totalCost = periodSales.reduce((s, x) => s + (x.totalCost || 0), 0);
@@ -3189,7 +3331,7 @@
       function renderAll() {
         document.getElementById('header-store-name').textContent = state.settings.storeName || 'Jalu Emporio';
         document.getElementById('cfg-store-name').value = state.settings.storeName || 'Jalu Emporio';
-        document.getElementById('cfg-whatsapp').value = state.settings.whatsapp || '56974087262';
+        document.getElementById('cfg-whatsapp').value = state.settings.whatsapp || '56954362256';
         if (activeTab === 'pos') renderPOS();
         else if (activeTab === 'inventory') renderInventory();
         else if (activeTab === 'purchases') renderPurchases();
@@ -3608,15 +3750,67 @@
         document.getElementById('purchase-detail-modal').classList.add('hidden');
       });
 
-      // Reports Events
-      document.getElementById('rep-period').addEventListener('change', renderReports);
-      document.getElementById('rep-date-picker').addEventListener('change', renderReports);
-      document.getElementById('rep-month-picker').addEventListener('change', renderReports);
+      // Date Range Modal & Reports/Dashboard Events
+      document.getElementById('rep-range-btn').addEventListener('click', () => openDateRangeModal('reports'));
+      document.getElementById('dash-range-btn').addEventListener('click', () => openDateRangeModal('dashboard'));
+      document.getElementById('pur-range-btn').addEventListener('click', () => openDateRangeModal('purchases'));
+      document.getElementById('dr-close-btn').addEventListener('click', () => document.getElementById('date-range-modal').classList.add('hidden'));
+      document.getElementById('dr-cancel-btn').addEventListener('click', () => document.getElementById('date-range-modal').classList.add('hidden'));
+      document.getElementById('dr-apply-btn').addEventListener('click', applyDateRangeModal);
+      document.getElementById('dr-prev-month').addEventListener('click', () => {
+        drViewMonth--;
+        if (drViewMonth < 0) { drViewMonth = 11; drViewYear--; }
+        renderDateRangeModal();
+      });
+      document.getElementById('dr-next-month').addEventListener('click', () => {
+        drViewMonth++;
+        if (drViewMonth > 11) { drViewMonth = 0; drViewYear++; }
+        renderDateRangeModal();
+      });
+      document.getElementById('dr-cal-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-dr-day]');
+        if (!btn) return;
+        const ymd = btn.dataset.drDay;
+        if (drPickStep === 0 || !drDraft.start) {
+          drDraft = { preset: 'custom', start: ymd, end: ymd };
+          drPickStep = 1;
+        } else {
+          if (ymd < drDraft.start) {
+            drDraft = { preset: 'custom', start: ymd, end: drDraft.start };
+          } else {
+            drDraft = { preset: 'custom', start: drDraft.start, end: ymd };
+          }
+          drPickStep = 0;
+        }
+        renderDateRangeModal();
+      });
+      document.getElementById('dr-start-input').addEventListener('change', e => {
+        const val = e.target.value;
+        drDraft.preset = 'custom';
+        drDraft.start = val;
+        if (drDraft.end && val && val > drDraft.end) drDraft.end = val;
+        if (!drDraft.end && val) drDraft.end = val;
+        renderDateRangeModal();
+      });
+      document.getElementById('dr-end-input').addEventListener('change', e => {
+        const val = e.target.value;
+        drDraft.preset = 'custom';
+        drDraft.end = val;
+        if (drDraft.start && val && val < drDraft.start) drDraft.start = val;
+        if (!drDraft.start && val) drDraft.start = val;
+        renderDateRangeModal();
+      });
+      document.getElementById('dr-presets-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-dr-preset]');
+        if (!btn) return;
+        const preset = btn.dataset.drPreset;
+        drDraft = { preset, ...computePresetRange(preset) };
+        drPickStep = 0;
+        applyDateRangeModal();
+      });
+
       document.getElementById('rep-method-filter').addEventListener('change', renderReports);
       document.getElementById('rep-ticket-search').addEventListener('input', renderReports);
-      document.getElementById('dash-period').addEventListener('change', renderDashboard);
-      document.getElementById('dash-date-picker').addEventListener('change', renderDashboard);
-      document.getElementById('dash-month-picker').addEventListener('change', renderDashboard);
       document.getElementById('dash-search').addEventListener('input', renderDashboard);
       document.getElementById('dash-export-btn').addEventListener('click', exportDashboardExcel);
 
@@ -3749,21 +3943,8 @@
             ? `Movido a Punto de Venta como "(Liquidación)" a ${fmtMoney(liqPrice)}`
             : 'Merma registrada como pérdida'));
       });
-      document.getElementById('pur-date-filter').addEventListener('change', () => {
-        if (document.getElementById('pur-date-filter').value) {
-          document.getElementById('pur-month-filter').value = '';
-        }
-        renderPurchases();
-      });
-      document.getElementById('pur-month-filter').addEventListener('change', () => {
-        if (document.getElementById('pur-month-filter').value) {
-          document.getElementById('pur-date-filter').value = '';
-        }
-        renderPurchases();
-      });
-      document.getElementById('pur-month-clear').addEventListener('click', () => {
-        document.getElementById('pur-date-filter').value = '';
-        document.getElementById('pur-month-filter').value = '';
+      document.getElementById('pur-range-clear').addEventListener('click', () => {
+        dateFilters.purchases = { preset: 'all', ...computePresetRange('all') };
         renderPurchases();
       });
       document.getElementById('sales-history-body').addEventListener('click', e => {
@@ -3982,7 +4163,7 @@
 
       document.getElementById('cfg-save-btn').addEventListener('click', () => {
         state.settings.storeName = document.getElementById('cfg-store-name').value.trim() || 'Jalu Emporio';
-        state.settings.whatsapp = document.getElementById('cfg-whatsapp').value.replace(/\D/g, '') || '56974087262';
+        state.settings.whatsapp = document.getElementById('cfg-whatsapp').value.replace(/\D/g, '') || '56954362256';
         saveState();
         renderAll();
         showToast('Datos del negocio actualizados');
