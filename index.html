@@ -752,10 +752,18 @@
                   class="w-full px-3 py-2 text-sm uppercase font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
             </div>
-            <div>
-              <label for="amb-category" class="block text-xs font-medium text-slate-600 mb-1">Categoría / Formato</label>
-              <input id="amb-category" type="text" required placeholder="Ej: Perfumes 50 ml o Perfumes Tubito"
-                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="amb-scope" class="block text-xs font-medium text-slate-600 mb-1">Aplica descuento a</label>
+                <select id="amb-scope" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="ALL">Catálogo completo (todas)</option>
+                </select>
+              </div>
+              <div>
+                <label for="amb-category" class="block text-xs font-medium text-slate-600 mb-1">Formato / Detalle (opc.)</label>
+                <input id="amb-category" type="text" placeholder="Ej: Perfumes 50 ml"
+                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -1439,8 +1447,8 @@
           fiados: [],
           mermas: [],
           ambassadors: [
-            { id: 'amb1', name: 'Camila (Ejemplo)', code: 'CAMI10', category: 'Perfumes 50 ml', discountType: 'tiered', discountValue: 0, goal: 7, salesCount: 3, rewardsClaimed: 0, rewardText: '1 Perfume 50 ml gratis', active: true },
-            { id: 'amb2', name: 'Matías (Ejemplo)', code: 'LUZ500', category: 'Luces Solares', discountType: 'amt', discountValue: 500, goal: 7, salesCount: 7, rewardsClaimed: 0, rewardText: '1 Luz Solar gratis', active: true }
+            { id: 'amb1', name: 'Camila (Ejemplo)', code: 'CAMI10', scope: 'ALL', category: 'Perfumes 50 ml', discountType: 'tiered', discountValue: 0, goal: 7, salesCount: 3, rewardsClaimed: 0, rewardText: '1 Perfume 50 ml gratis', active: true },
+            { id: 'amb2', name: 'Matías (Ejemplo)', code: 'LUZ500', scope: 'Iluminación', category: 'Luces Solares', discountType: 'amt', discountValue: 500, goal: 7, salesCount: 7, rewardsClaimed: 0, rewardText: '1 Luz Solar gratis', active: true }
           ],
           purchases: [
             {
@@ -1672,6 +1680,7 @@
             ambassadors: (state.ambassadors || []).filter(a => a.active !== false).map(a => ({
               code: a.code,
               name: a.name,
+              scope: a.scope || 'ALL',
               category: a.category || '',
               discountType: a.discountType || 'pct',
               discountValue: Number(a.discountValue) || 0
@@ -2945,6 +2954,14 @@
 
       // ---- RENDER FIADOS ----
       function renderAmbassadors() {
+        const scopeSel = document.getElementById('amb-scope');
+        if (scopeSel) {
+          const curScope = scopeSel.value;
+          const cats = [...new Set((state.products || []).map(p => p.category).filter(Boolean))].sort();
+          scopeSel.innerHTML = '<option value="ALL">Catálogo completo (todas)</option>' +
+            cats.map(c => `<option value="${escapeHtml(c)}">Solo categoría: ${escapeHtml(c)}</option>`).join('');
+          scopeSel.value = (curScope === 'ALL' || cats.includes(curScope)) ? curScope : 'ALL';
+        }
         const list = state.ambassadors || [];
         document.getElementById('amb-count-label').textContent = `${list.length} embajadores`;
         const el = document.getElementById('amb-list');
@@ -2969,7 +2986,9 @@
                     <span class="font-semibold text-slate-900 text-sm">${escapeHtml(a.name)}</span>
                     <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${discLabel}</span>
                   </div>
-                  <p class="text-xs text-slate-500 mt-1">${escapeHtml(a.category)} · Premio: <strong>${escapeHtml(a.rewardText || '1 producto gratis')}</strong></p>
+                  <p class="text-xs text-slate-500 mt-1">
+                    <span class="font-semibold text-emerald-700">${a.scope && a.scope !== 'ALL' ? 'Categoría: ' + escapeHtml(a.scope) : 'Catálogo completo'}</span>${a.category ? ` · ${escapeHtml(a.category)}` : ''} · Premio: <strong>${escapeHtml(a.rewardText || '1 producto gratis')}</strong>
+                  </p>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button data-amb-toggle="${a.id}" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 hover:bg-slate-100">
@@ -4036,6 +4055,7 @@
         e.preventDefault();
         const name = document.getElementById('amb-name').value.trim();
         const code = document.getElementById('amb-code').value.trim().toUpperCase().replace(/\s+/g, '');
+        const scope = document.getElementById('amb-scope').value || 'ALL';
         const category = document.getElementById('amb-category').value.trim();
         const discountType = document.getElementById('amb-disc-type').value;
         const discountValue = Math.max(1, Number(document.getElementById('amb-disc-val').value) || 10);
@@ -4051,6 +4071,7 @@
           id: 'amb_' + Date.now(),
           name,
           code,
+          scope,
           category,
           discountType,
           discountValue,
