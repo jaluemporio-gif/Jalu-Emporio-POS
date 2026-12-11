@@ -757,6 +757,7 @@
                 <label for="amb-scope" class="block text-xs font-medium text-slate-600 mb-1">Aplica descuento a</label>
                 <select id="amb-scope" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="ALL">Catálogo completo (todas)</option>
+                  <option value="__PRODUCT__">Productos específicos</option>
                 </select>
               </div>
               <div>
@@ -764,6 +765,15 @@
                 <input id="amb-category" type="text" placeholder="Ej: Perfumes 50 ml"
                   class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
+            </div>
+            <div id="amb-product-wrap" class="hidden space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="amb-prod-search" class="block text-xs font-medium text-slate-600">Selecciona los productos</label>
+                <span id="amb-prod-count" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0 seleccionados</span>
+              </div>
+              <input id="amb-prod-search" type="text" placeholder="Buscar producto..."
+                class="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div id="amb-product-list" class="max-h-40 overflow-y-auto border border-slate-200 rounded-xl bg-slate-50 p-1.5 space-y-1"></div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -1681,6 +1691,8 @@
               code: a.code,
               name: a.name,
               scope: a.scope || 'ALL',
+              productIds: Array.isArray(a.productIds) && a.productIds.length ? a.productIds : (a.productId ? [a.productId] : []),
+              productNames: Array.isArray(a.productNames) && a.productNames.length ? a.productNames : (a.productName ? [a.productName] : []),
               category: a.category || '',
               discountType: a.discountType || 'pct',
               discountValue: Number(a.discountValue) || 0
@@ -2953,14 +2965,48 @@
       }
 
       // ---- RENDER FIADOS ----
+      const selectedAmbProductIds = new Set();
+
+      function renderAmbProductPicker() {
+        const listEl = document.getElementById('amb-product-list');
+        const countEl = document.getElementById('amb-prod-count');
+        const q = (document.getElementById('amb-prod-search')?.value || '').trim().toLowerCase();
+        if (countEl) countEl.textContent = `${selectedAmbProductIds.size} ${selectedAmbProductIds.size === 1 ? 'seleccionado' : 'seleccionados'}`;
+        if (!listEl) return;
+        const prods = [...(state.products || [])]
+          .filter(p => !q || String(p.name || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q))
+          .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'es'));
+        if (!prods.length) {
+          listEl.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-3">No hay productos coincidentes.</p>';
+          return;
+        }
+        listEl.innerHTML = prods.map(p => {
+          const checked = selectedAmbProductIds.has(p.id);
+          return `
+            <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white cursor-pointer text-xs">
+              <span class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" class="amb-prod-cb rounded text-emerald-600 focus:ring-emerald-500" value="${escapeHtml(p.id)}" ${checked ? 'checked' : ''} />
+                <span class="truncate font-medium text-slate-700">${escapeHtml(p.name)}</span>
+              </span>
+              <span class="text-slate-500 shrink-0">${fmtMoney(p.price)}</span>
+            </label>
+          `;
+        }).join('');
+      }
+
       function renderAmbassadors() {
         const scopeSel = document.getElementById('amb-scope');
+        const prodWrap = document.getElementById('amb-product-wrap');
         if (scopeSel) {
           const curScope = scopeSel.value;
           const cats = [...new Set((state.products || []).map(p => p.category).filter(Boolean))].sort();
-          scopeSel.innerHTML = '<option value="ALL">Catálogo completo (todas)</option>' +
+          scopeSel.innerHTML = '<option value="ALL">Catálogo completo (todas)</option><option value="__PRODUCT__">Productos específicos</option>' +
             cats.map(c => `<option value="${escapeHtml(c)}">Solo categoría: ${escapeHtml(c)}</option>`).join('');
-          scopeSel.value = (curScope === 'ALL' || cats.includes(curScope)) ? curScope : 'ALL';
+          scopeSel.value = (curScope === 'ALL' || curScope === '__PRODUCT__' || cats.includes(curScope)) ? curScope : 'ALL';
+        }
+        renderAmbProductPicker();
+        if (prodWrap && scopeSel) {
+          prodWrap.classList.toggle('hidden', scopeSel.value !== '__PRODUCT__');
         }
         const list = state.ambassadors || [];
         document.getElementById('amb-count-label').textContent = `${list.length} embajadores`;
@@ -2987,7 +3033,15 @@
                     <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${discLabel}</span>
                   </div>
                   <p class="text-xs text-slate-500 mt-1">
-                    <span class="font-semibold text-emerald-700">${a.scope && a.scope !== 'ALL' ? 'Categoría: ' + escapeHtml(a.scope) : 'Catálogo completo'}</span>${a.category ? ` · ${escapeHtml(a.category)}` : ''} · Premio: <strong>${escapeHtml(a.rewardText || '1 producto gratis')}</strong>
+                    <span class="font-semibold text-emerald-700">${(() => {
+                      if (a.scope === '__PRODUCT__') {
+                        const names = Array.isArray(a.productNames) && a.productNames.length ? a.productNames : (a.productName ? [a.productName] : []);
+                        if (!names.length) return 'Productos específicos';
+                        const preview = names.slice(0, 3).map(escapeHtml).join(', ') + (names.length > 3 ? ` +${names.length - 3} más` : '');
+                        return `Productos (${names.length}): ${preview}`;
+                      }
+                      return (a.scope && a.scope !== 'ALL') ? 'Categoría: ' + escapeHtml(a.scope) : 'Catálogo completo';
+                    })()}</span>${a.category ? ` · ${escapeHtml(a.category)}` : ''} · Premio: <strong>${escapeHtml(a.rewardText || '1 producto gratis')}</strong>
                   </p>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -4051,11 +4105,43 @@
       });
       document.getElementById('amb-disc-type').dispatchEvent(new Event('change'));
 
+      document.getElementById('amb-scope').addEventListener('change', e => {
+        const isProd = e.target.value === '__PRODUCT__';
+        const wrap = document.getElementById('amb-product-wrap');
+        if (wrap) wrap.classList.toggle('hidden', !isProd);
+      });
+
+      document.getElementById('amb-prod-search').addEventListener('input', () => {
+        renderAmbProductPicker();
+      });
+
+      document.getElementById('amb-product-list').addEventListener('change', e => {
+        const cb = e.target.closest('.amb-prod-cb');
+        if (!cb) return;
+        if (cb.checked) selectedAmbProductIds.add(cb.value);
+        else selectedAmbProductIds.delete(cb.value);
+        const countEl = document.getElementById('amb-prod-count');
+        if (countEl) countEl.textContent = `${selectedAmbProductIds.size} ${selectedAmbProductIds.size === 1 ? 'seleccionado' : 'seleccionados'}`;
+      });
+
       document.getElementById('amb-form').addEventListener('submit', e => {
         e.preventDefault();
         const name = document.getElementById('amb-name').value.trim();
         const code = document.getElementById('amb-code').value.trim().toUpperCase().replace(/\s+/g, '');
         const scope = document.getElementById('amb-scope').value || 'ALL';
+        let productIds = [];
+        let productNames = [];
+        if (scope === '__PRODUCT__') {
+          productIds = [...selectedAmbProductIds].filter(id => (state.products || []).some(p => p.id === id));
+          if (!productIds.length) {
+            showToast('Selecciona al menos un producto específico');
+            return;
+          }
+          productNames = productIds.map(id => {
+            const p = (state.products || []).find(x => x.id === id);
+            return p ? p.name : '';
+          }).filter(Boolean);
+        }
         const category = document.getElementById('amb-category').value.trim();
         const discountType = document.getElementById('amb-disc-type').value;
         const discountValue = Math.max(1, Number(document.getElementById('amb-disc-val').value) || 10);
@@ -4072,6 +4158,8 @@
           name,
           code,
           scope,
+          productIds,
+          productNames,
           category,
           discountType,
           discountValue,
@@ -4081,7 +4169,12 @@
           rewardText,
           active: true
         });
+        selectedAmbProductIds.clear();
+        const searchEl = document.getElementById('amb-prod-search');
+        if (searchEl) searchEl.value = '';
         document.getElementById('amb-form').reset();
+        document.getElementById('amb-scope').value = 'ALL';
+        document.getElementById('amb-scope').dispatchEvent(new Event('change'));
         document.getElementById('amb-disc-val').value = 10;
         document.getElementById('amb-goal').value = 7;
         document.getElementById('amb-disc-type').dispatchEvent(new Event('change'));
