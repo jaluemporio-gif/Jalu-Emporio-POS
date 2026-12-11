@@ -73,6 +73,9 @@
         <button data-tab="merma" class="nav-tab px-2 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap">
           <i data-lucide="trending-down" class="w-4 h-4"></i> Merma
         </button>
+        <button data-tab="ambassadors" class="nav-tab px-2 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap">
+          <i data-lucide="award" class="w-4 h-4"></i> Embajadores
+        </button>
         <button data-tab="reports" class="nav-tab px-2 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap">
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Resumen
         </button>
@@ -114,6 +117,9 @@
       </button>
       <button data-tab="merma" class="nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
         <i data-lucide="trending-down" class="w-4 h-4"></i> Control de Merma
+      </button>
+      <button data-tab="ambassadors" class="nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+        <i data-lucide="award" class="w-4 h-4"></i> Embajadores y Códigos
       </button>
       <button data-tab="reports" class="nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
         <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Resumen e Historial
@@ -715,6 +721,83 @@
               </thead>
               <tbody id="merma-history-body" class="divide-y divide-slate-100"></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5B: AMBASSADORS -->
+    <section id="view-ambassadors" class="tab-view hidden space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">Embajadores y Códigos de Descuento</h2>
+        <p class="text-sm text-slate-500">Crea códigos únicos por categoría para que tus clientes obtengan descuento y tus embajadores acumulen ventas para ganar un producto gratis.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Create Ambassador Form -->
+        <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-semibold text-slate-900 flex items-center gap-2">
+            <i data-lucide="award" class="w-4 h-4 text-emerald-600"></i> Nuevo Embajador
+          </h3>
+          <form id="amb-form" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="amb-name" class="block text-xs font-medium text-slate-600 mb-1">Nombre Embajador</label>
+                <input id="amb-name" type="text" required placeholder="Ej: Camila Pérez"
+                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="amb-code" class="block text-xs font-medium text-slate-600 mb-1">Código Único</label>
+                <input id="amb-code" type="text" required placeholder="Ej: CAMI10"
+                  class="w-full px-3 py-2 text-sm uppercase font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div>
+              <label for="amb-category" class="block text-xs font-medium text-slate-600 mb-1">Categoría / Formato</label>
+              <input id="amb-category" type="text" required placeholder="Ej: Perfumes 50 ml o Perfumes Tubito"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="amb-disc-type" class="block text-xs font-medium text-slate-600 mb-1">Tipo Descuento Cliente</label>
+                <select id="amb-disc-type" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="tiered">Escala por monto (5% / 7% / 10%)</option>
+                  <option value="pct">Porcentaje fijo (%)</option>
+                  <option value="amt">Monto fijo ($)</option>
+                </select>
+              </div>
+              <div>
+                <label for="amb-disc-val" class="block text-xs font-medium text-slate-600 mb-1">Valor Descuento</label>
+                <input id="amb-disc-val" type="number" min="1" required value="10"
+                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="amb-goal" class="block text-xs font-medium text-slate-600 mb-1">Meta Ventas (para premio)</label>
+                <input id="amb-goal" type="number" min="1" required value="7"
+                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="amb-reward" class="block text-xs font-medium text-slate-600 mb-1">Premio al completar</label>
+                <input id="amb-reward" type="text" required placeholder="Ej: 1 Perfume 50 ml"
+                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+              Crear Código de Embajador
+            </button>
+          </form>
+        </div>
+
+        <!-- Ambassadors List -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-semibold text-slate-900">Códigos Activos y Progreso</h3>
+            <span id="amb-count-label" class="text-xs text-slate-500">0 embajadores</span>
+          </div>
+          <div id="amb-list" class="p-4 space-y-3 flex-1 overflow-y-auto">
+            <!-- Rendered by JS -->
           </div>
         </div>
       </div>
@@ -1355,6 +1438,10 @@
           ],
           fiados: [],
           mermas: [],
+          ambassadors: [
+            { id: 'amb1', name: 'Camila (Ejemplo)', code: 'CAMI10', category: 'Perfumes 50 ml', discountType: 'tiered', discountValue: 0, goal: 7, salesCount: 3, rewardsClaimed: 0, rewardText: '1 Perfume 50 ml gratis', active: true },
+            { id: 'amb2', name: 'Matías (Ejemplo)', code: 'LUZ500', category: 'Luces Solares', discountType: 'amt', discountValue: 500, goal: 7, salesCount: 7, rewardsClaimed: 0, rewardText: '1 Luz Solar gratis', active: true }
+          ],
           purchases: [
             {
               id: 'C-501',
@@ -1582,6 +1669,13 @@
             storeName: (state.settings && state.settings.storeName) || 'Jalu Emporio',
             whatsapp: (state.settings && state.settings.whatsapp) || '56954362256',
             products: publicProducts,
+            ambassadors: (state.ambassadors || []).filter(a => a.active !== false).map(a => ({
+              code: a.code,
+              name: a.name,
+              category: a.category || '',
+              discountType: a.discountType || 'pct',
+              discountValue: Number(a.discountValue) || 0
+            })),
             updatedAt: Date.now()
           });
         } catch (err) {
@@ -1605,26 +1699,86 @@
           list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No hay pedidos web pendientes.</p>';
           return;
         }
-        list.innerHTML = webOrders.map(o => `
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-900">${escapeHtml(o.customerName || 'Cliente Web')}</span>
-              <span class="text-slate-500">${fmtDate(o.date || new Date().toISOString())}</span>
-            </div>
-            ${o.customerPhone ? `<div class="text-slate-600">Tel: ${escapeHtml(o.customerPhone)}</div>` : ''}
-            ${o.note ? `<div class="text-slate-600 italic">"${escapeHtml(o.note)}"</div>` : ''}
-            <div class="space-y-0.5 border-t border-slate-200 pt-1.5">
-              ${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.qty}x ${escapeHtml(i.name)}</span><span class="font-medium">${fmtMoney(i.price * i.qty)}</span></div>`).join('')}
-            </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200">
-              <span class="font-bold text-sm text-emerald-700">Total: ${fmtMoney(o.total)}</span>
-              <div class="flex gap-1.5">
-                <button data-wo-dismiss="${o._docId}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Descartar</button>
-                <button data-wo-approve="${o._docId}" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Aprobar y Descontar Stock</button>
+        const calcWoFinal = (o) => {
+          const baseTotal = Number(o.total) || 0;
+          const dType = o.posDiscountType || 'pct';
+          const dVal = Math.max(0, Number(o.posDiscountVal) || 0);
+          const dAmt = dType === 'amt'
+            ? Math.min(baseTotal, dVal)
+            : Math.round(baseTotal * Math.min(100, dVal) / 100);
+          return { baseTotal, dType, dVal, dAmt, finalTotal: Math.max(0, baseTotal - dAmt) };
+        };
+        list.innerHTML = webOrders.map(o => {
+          const isReserved = o.status === 'reserved';
+          const { dType, dVal, dAmt, finalTotal } = calcWoFinal(o);
+          const deposit = Math.max(0, Number(o.depositAmount) || 0);
+          const balance = Math.max(0, finalTotal - deposit);
+          return `
+            <div class="bg-slate-50 p-3 rounded-xl border ${isReserved ? 'border-blue-200 bg-blue-50/30' : 'border-slate-200'} space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-bold text-slate-900 truncate">${escapeHtml(o.customerName || 'Cliente Web')}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isReserved ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-800'}">
+                    ${isReserved ? 'Reservado' : 'Pendiente'}
+                  </span>
+                </div>
+                <span class="text-slate-500 shrink-0">${fmtDate(o.date || new Date().toISOString())}</span>
               </div>
+              ${o.customerPhone ? `<div class="text-slate-600">Tel: ${escapeHtml(o.customerPhone)}</div>` : ''}
+              ${o.note ? `<div class="text-slate-600 italic">"${escapeHtml(o.note)}"</div>` : ''}
+              <div class="space-y-0.5 border-t border-slate-200 pt-1.5">
+                ${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.qty}x ${escapeHtml(i.name)}</span><span class="font-medium">${fmtMoney(i.price * i.qty)}</span></div>`).join('')}
+              </div>
+
+              <!-- Discount (% or $) -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-600 font-medium">Descuento:</span>
+                  <select data-wo-disc-type="${o._docId}" class="px-1.5 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold">
+                    <option value="pct" ${dType === 'pct' ? 'selected' : ''}>%</option>
+                    <option value="amt" ${dType === 'amt' ? 'selected' : ''}>$</option>
+                  </select>
+                  <input data-wo-disc-val="${o._docId}" type="number" min="0" value="${dVal || ''}" placeholder="0"
+                    class="w-20 px-2 py-1 bg-white border border-slate-200 rounded-lg text-right text-[11px]" />
+                </div>
+                <div class="text-right">
+                  ${dAmt > 0 ? `<span class="text-[11px] text-emerald-700 mr-1.5">(-${fmtMoney(dAmt)})</span>` : ''}
+                  <span data-wo-final-total="${o._docId}" class="font-bold text-sm text-emerald-700">Total: ${fmtMoney(finalTotal)}</span>
+                </div>
+              </div>
+
+              ${isReserved ? `
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-2 space-y-1.5">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-blue-900">Abonado: <strong>${fmtMoney(deposit)}</strong></span>
+                    <span class="text-blue-900">Saldo pendiente: <strong>${fmtMoney(balance)}</strong></span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input data-wo-extra-dep="${o._docId}" type="number" min="0" placeholder="Nuevo abono $"
+                      class="flex-1 px-2 py-1 bg-white border border-blue-200 rounded-lg text-[11px]" />
+                    <button data-wo-add-dep="${o._docId}" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">Sumar Abono</button>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                  <button data-wo-release="${o._docId}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Liberar Reserva</button>
+                  <button data-wo-complete-reserve="${o._docId}" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Completar Venta</button>
+                </div>
+              ` : `
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-1.5">
+                    <input data-wo-deposit="${o._docId}" type="number" min="0" placeholder="Abono $ (opc.)"
+                      class="w-28 px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px]" />
+                    <button data-wo-reserve="${o._docId}" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Reservar</button>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button data-wo-dismiss="${o._docId}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Descartar</button>
+                    <button data-wo-approve="${o._docId}" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Aprobar y Descontar Stock</button>
+                  </div>
+                </div>
+              `}
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       function attachCloudListener(user) {
@@ -1640,7 +1794,7 @@
         try {
           unsubscribeWebOrders = fbDb.collection('web_orders')
             .where('storeUid', '==', user.uid)
-            .where('status', '==', 'pending')
+            .where('status', 'in', ['pending', 'reserved'])
             .onSnapshot(snap => {
               webOrders = snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
               renderWebOrdersModal();
@@ -1662,7 +1816,8 @@
               sales: remote.sales || [],
               purchases: remote.purchases || [],
               fiados: remote.fiados || [],
-              mermas: remote.mermas || []
+              mermas: remote.mermas || [],
+              ambassadors: remote.ambassadors || []
             };
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             renderAll();
@@ -2789,6 +2944,58 @@
       }
 
       // ---- RENDER FIADOS ----
+      function renderAmbassadors() {
+        const list = state.ambassadors || [];
+        document.getElementById('amb-count-label').textContent = `${list.length} embajadores`;
+        const el = document.getElementById('amb-list');
+        if (!list.length) {
+          el.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Aún no has creado códigos de embajadores.</p>';
+          return;
+        }
+        el.innerHTML = list.map(a => {
+          const goal = Math.max(1, Number(a.goal) || 7);
+          const count = Math.max(0, Number(a.salesCount) || 0);
+          const pct = Math.min(100, Math.round((count / goal) * 100));
+          const ready = count >= goal;
+          const discLabel = a.discountType === 'tiered'
+            ? 'Escala 5% / 7% / 10%'
+            : (a.discountType === 'amt' ? `${fmtMoney(a.discountValue)} desc.` : `${a.discountValue}% desc.`);
+          return `
+            <div class="p-3.5 rounded-xl border ${a.active === false ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200'} space-y-2.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs tracking-wide">${escapeHtml(a.code)}</span>
+                    <span class="font-semibold text-slate-900 text-sm">${escapeHtml(a.name)}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${discLabel}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">${escapeHtml(a.category)} · Premio: <strong>${escapeHtml(a.rewardText || '1 producto gratis')}</strong></p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button data-amb-toggle="${a.id}" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 hover:bg-slate-100">
+                    ${a.active === false ? 'Activar' : 'Pausar'}
+                  </button>
+                  <button data-amb-del="${a.id}" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium text-rose-600 hover:bg-rose-50">Eliminar</button>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium ${ready ? 'text-emerald-700' : 'text-slate-600'}">Progreso: <strong>${count} / ${goal}</strong> ventas ${a.rewardsClaimed ? `· (${a.rewardsClaimed} canjeados)` : ''}</span>
+                  <div class="flex items-center gap-1">
+                    <button data-amb-dec="${a.id}" type="button" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold">-</button>
+                    <button data-amb-inc="${a.id}" type="button" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+                    ${ready ? `<button data-amb-claim="${a.id}" type="button" class="ml-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Entregar Premio</button>` : ''}
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${ready ? 'bg-emerald-600' : 'bg-emerald-400'} transition-all" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       let activeFiadoId = null;
 
       function renderFiados() {
@@ -3339,6 +3546,7 @@
         else if (activeTab === 'dashboard') renderDashboard();
         else if (activeTab === 'fiados') renderFiados();
         else if (activeTab === 'merma') renderMerma();
+        else if (activeTab === 'ambassadors') renderAmbassadors();
         refreshIcons();
       }
 
@@ -3814,6 +4022,85 @@
       document.getElementById('dash-search').addEventListener('input', renderDashboard);
       document.getElementById('dash-export-btn').addEventListener('click', exportDashboardExcel);
 
+      // Ambassadors Events
+      document.getElementById('amb-disc-type').addEventListener('change', e => {
+        const valInput = document.getElementById('amb-disc-val');
+        const isTiered = e.target.value === 'tiered';
+        valInput.disabled = isTiered;
+        valInput.required = !isTiered;
+        valInput.classList.toggle('opacity-50', isTiered);
+      });
+      document.getElementById('amb-disc-type').dispatchEvent(new Event('change'));
+
+      document.getElementById('amb-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('amb-name').value.trim();
+        const code = document.getElementById('amb-code').value.trim().toUpperCase().replace(/\s+/g, '');
+        const category = document.getElementById('amb-category').value.trim();
+        const discountType = document.getElementById('amb-disc-type').value;
+        const discountValue = Math.max(1, Number(document.getElementById('amb-disc-val').value) || 10);
+        const goal = Math.max(1, Number(document.getElementById('amb-goal').value) || 7);
+        const rewardText = document.getElementById('amb-reward').value.trim() || '1 producto gratis';
+        if (!name || !code) return;
+        if (!Array.isArray(state.ambassadors)) state.ambassadors = [];
+        if (state.ambassadors.some(a => a.code === code)) {
+          showToast('Ese código ya existe');
+          return;
+        }
+        state.ambassadors.unshift({
+          id: 'amb_' + Date.now(),
+          name,
+          code,
+          category,
+          discountType,
+          discountValue,
+          goal,
+          salesCount: 0,
+          rewardsClaimed: 0,
+          rewardText,
+          active: true
+        });
+        document.getElementById('amb-form').reset();
+        document.getElementById('amb-disc-val').value = 10;
+        document.getElementById('amb-goal').value = 7;
+        document.getElementById('amb-disc-type').dispatchEvent(new Event('change'));
+        saveState();
+        renderAmbassadors();
+        showToast(`Código ${code} creado`);
+      });
+
+      document.getElementById('amb-list').addEventListener('click', e => {
+        const inc = e.target.closest('[data-amb-inc]');
+        const dec = e.target.closest('[data-amb-dec]');
+        const claim = e.target.closest('[data-amb-claim]');
+        const tog = e.target.closest('[data-amb-toggle]');
+        const del = e.target.closest('[data-amb-del]');
+        const list = state.ambassadors || [];
+        if (inc) {
+          const a = list.find(x => x.id === inc.dataset.ambInc);
+          if (a) { a.salesCount = (a.salesCount || 0) + 1; saveState(); renderAmbassadors(); }
+        } else if (dec) {
+          const a = list.find(x => x.id === dec.dataset.ambDec);
+          if (a) { a.salesCount = Math.max(0, (a.salesCount || 0) - 1); saveState(); renderAmbassadors(); }
+        } else if (claim) {
+          const a = list.find(x => x.id === claim.dataset.ambClaim);
+          if (a) {
+            const goal = Math.max(1, Number(a.goal) || 7);
+            a.salesCount = Math.max(0, (a.salesCount || 0) - goal);
+            a.rewardsClaimed = (a.rewardsClaimed || 0) + 1;
+            saveState();
+            renderAmbassadors();
+            showToast(`Premio entregado a ${a.name} (${a.rewardText})`);
+          }
+        } else if (tog) {
+          const a = list.find(x => x.id === tog.dataset.ambToggle);
+          if (a) { a.active = a.active === false; saveState(); renderAmbassadors(); }
+        } else if (del) {
+          const idx = list.findIndex(x => x.id === del.dataset.ambDel);
+          if (idx >= 0) { list.splice(idx, 1); saveState(); renderAmbassadors(); showToast('Embajador eliminado'); }
+        }
+      });
+
       // Fiados Events
       document.getElementById('fiado-search').addEventListener('input', renderFiados);
       document.getElementById('fiado-pending-only').addEventListener('change', renderFiados);
@@ -4176,55 +4463,144 @@
         refreshIcons();
       });
       document.getElementById('wo-close-btn').addEventListener('click', () => document.getElementById('web-orders-modal').classList.add('hidden'));
+      function getWoDiscountResult(order) {
+        const typeEl = document.querySelector(`[data-wo-disc-type="${order._docId}"]`);
+        const valEl = document.querySelector(`[data-wo-disc-val="${order._docId}"]`);
+        const dType = typeEl ? typeEl.value : (order.posDiscountType || 'pct');
+        const dVal = Math.max(0, Number(valEl ? valEl.value : order.posDiscountVal) || 0);
+        const subtotal = Number(order.total) || 0;
+        const dAmt = dType === 'amt' ? Math.min(subtotal, dVal) : Math.round(subtotal * Math.min(100, dVal) / 100);
+        const finalTotal = Math.max(0, subtotal - dAmt);
+        const dPct = dType === 'pct' ? Math.min(100, dVal) : (subtotal > 0 ? Math.round((dAmt / subtotal) * 100) : 0);
+        return { dType, dVal, dAmt, dPct, subtotal, finalTotal };
+      }
+
+      function adjustWoStock(order, direction) {
+        let totalCost = 0;
+        (order.items || []).forEach(item => {
+          const p = state.products.find(x => x.id === item.productId);
+          if (!p) return;
+          let unitCost = p.cost || 0;
+          if (item.variantId && Array.isArray(p.variants)) {
+            const v = p.variants.find(x => x.id === item.variantId);
+            if (v) {
+              v.stock = Math.max(0, (Number(v.stock) || 0) + direction * item.qty);
+              unitCost = Number(v.cost) || unitCost;
+            }
+            p.stock = getProductStock(p);
+          } else {
+            p.stock = Math.max(0, (Number(p.stock) || 0) + direction * item.qty);
+          }
+          item.cost = unitCost;
+          totalCost += unitCost * item.qty;
+        });
+        return totalCost;
+      }
+
+      function finalizeWoSale(order, deductStock) {
+        const totalCost = deductStock ? adjustWoStock(order, -1) : (order.items || []).reduce((s, item) => {
+          const p = state.products.find(x => x.id === item.productId);
+          return s + ((p ? (p.cost || 0) : 0) * item.qty);
+        }, 0);
+        const { dType, dVal, dAmt, dPct, subtotal, finalTotal } = getWoDiscountResult(order);
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const d = new Date();
+        const ymd = d.getFullYear().toString() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+        let rand = '';
+        for (let i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+        const sale = {
+          id: `V-${ymd}-${rand}`,
+          date: new Date().toISOString(),
+          method: order.paymentMethod || 'Transferencia',
+          discountType: dType,
+          discountValue: dVal,
+          discountAmount: dAmt,
+          discountPct: dPct,
+          subtotal,
+          total: finalTotal,
+          totalCost,
+          paid: finalTotal,
+          change: 0,
+          items: (order.items || []).map(i => ({ ...i }))
+        };
+        state.sales.unshift(sale);
+        if (order.ambassadorCode && Array.isArray(state.ambassadors)) {
+          const amb = state.ambassadors.find(a => String(a.code || '').toUpperCase() === String(order.ambassadorCode).toUpperCase());
+          if (amb) amb.salesCount = (amb.salesCount || 0) + 1;
+        }
+        saveState();
+        return sale;
+      }
+
+      document.getElementById('wo-list').addEventListener('input', e => {
+        const target = e.target.closest('[data-wo-disc-val], [data-wo-disc-type]');
+        if (!target) return;
+        const docId = target.dataset.woDiscVal || target.dataset.woDiscType;
+        const order = webOrders.find(x => x._docId === docId);
+        if (!order) return;
+        const res = getWoDiscountResult(order);
+        order.posDiscountType = res.dType;
+        order.posDiscountVal = res.dVal;
+        const totEl = document.querySelector(`[data-wo-final-total="${docId}"]`);
+        if (totEl) totEl.textContent = `Total: ${fmtMoney(res.finalTotal)}`;
+      });
+
       document.getElementById('wo-list').addEventListener('click', async e => {
         const appBtn = e.target.closest('[data-wo-approve]');
         const disBtn = e.target.closest('[data-wo-dismiss]');
+        const resBtn = e.target.closest('[data-wo-reserve]');
+        const addDepBtn = e.target.closest('[data-wo-add-dep]');
+        const compResBtn = e.target.closest('[data-wo-complete-reserve]');
+        const relBtn = e.target.closest('[data-wo-release]');
+
         if (disBtn && fbDb) {
           await fbDb.collection('web_orders').doc(disBtn.dataset.woDismiss).update({ status: 'dismissed' });
           showToast('Pedido web descartado');
+        } else if (resBtn && fbDb) {
+          const order = webOrders.find(x => x._docId === resBtn.dataset.woReserve);
+          if (!order) return;
+          const depInput = document.querySelector(`[data-wo-deposit="${order._docId}"]`);
+          const depositAmount = Math.max(0, Number(depInput ? depInput.value : 0) || 0);
+          const { dType, dVal } = getWoDiscountResult(order);
+          adjustWoStock(order, -1);
+          saveState();
+          await fbDb.collection('web_orders').doc(order._docId).update({
+            status: 'reserved',
+            depositAmount,
+            posDiscountType: dType,
+            posDiscountVal: dVal,
+            reservedAt: new Date().toISOString()
+          });
+          renderPOS();
+          showToast(depositAmount > 0 ? `Reservado con abono de ${fmtMoney(depositAmount)} · Stock apartado` : 'Reservado sin abono · Stock apartado');
+        } else if (addDepBtn && fbDb) {
+          const order = webOrders.find(x => x._docId === addDepBtn.dataset.woAddDep);
+          if (!order) return;
+          const extraInput = document.querySelector(`[data-wo-extra-dep="${order._docId}"]`);
+          const extra = Math.max(0, Number(extraInput ? extraInput.value : 0) || 0);
+          if (extra <= 0) { showToast('Ingresa un monto válido'); return; }
+          const newDep = (Number(order.depositAmount) || 0) + extra;
+          await fbDb.collection('web_orders').doc(order._docId).update({ depositAmount: newDep });
+          showToast(`Abono sumado · Total abonado: ${fmtMoney(newDep)}`);
+        } else if (relBtn && fbDb) {
+          const order = webOrders.find(x => x._docId === relBtn.dataset.woRelease);
+          if (!order) return;
+          adjustWoStock(order, 1);
+          saveState();
+          await fbDb.collection('web_orders').doc(order._docId).update({ status: 'dismissed' });
+          renderPOS();
+          showToast('Reserva liberada · Stock devuelto al inventario');
+        } else if (compResBtn && fbDb) {
+          const order = webOrders.find(x => x._docId === compResBtn.dataset.woCompleteReserve);
+          if (!order) return;
+          const sale = finalizeWoSale(order, false);
+          await fbDb.collection('web_orders').doc(order._docId).update({ status: 'approved', saleId: sale.id });
+          renderPOS();
+          showToast(`Reserva completada (${sale.id})`);
         } else if (appBtn && fbDb) {
           const order = webOrders.find(x => x._docId === appBtn.dataset.woApprove);
           if (!order) return;
-          let totalCost = 0;
-          (order.items || []).forEach(item => {
-            const p = state.products.find(x => x.id === item.productId);
-            if (!p) return;
-            let unitCost = p.cost || 0;
-            if (item.variantId && Array.isArray(p.variants)) {
-              const v = p.variants.find(x => x.id === item.variantId);
-              if (v) {
-                v.stock = Math.max(0, (Number(v.stock) || 0) - item.qty);
-                unitCost = Number(v.cost) || unitCost;
-              }
-              p.stock = getProductStock(p);
-            } else {
-              p.stock = Math.max(0, p.stock - item.qty);
-            }
-            item.cost = unitCost;
-            totalCost += unitCost * item.qty;
-          });
-          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-          const d = new Date();
-          const ymd = d.getFullYear().toString() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-          let rand = '';
-          for (let i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
-          const sale = {
-            id: `V-${ymd}-${rand}`,
-            date: new Date().toISOString(),
-            method: 'Transferencia',
-            discountType: 'pct',
-            discountValue: 0,
-            discountAmount: 0,
-            discountPct: 0,
-            subtotal: order.total,
-            total: order.total,
-            totalCost,
-            paid: order.total,
-            change: 0,
-            items: (order.items || []).map(i => ({ ...i }))
-          };
-          state.sales.unshift(sale);
-          saveState();
+          const sale = finalizeWoSale(order, true);
           await fbDb.collection('web_orders').doc(order._docId).update({ status: 'approved', saleId: sale.id });
           renderPOS();
           showToast(`Pedido aprobado (${sale.id}) y stock descontado`);
