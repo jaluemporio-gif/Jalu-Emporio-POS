@@ -168,6 +168,11 @@
             <span>Pedidos Web</span>
             <span id="web-orders-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px]">0</span>
           </button>
+          <button id="pos-go-ticket-btn" type="button" class="lg:hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition">
+            <i data-lucide="receipt" class="w-4 h-4"></i>
+            <span>Ver Ticket</span>
+            <span id="pos-go-ticket-badge" class="px-1.5 py-0.5 rounded-full bg-white text-emerald-700 text-[10px] font-bold">0</span>
+          </button>
         </div>
 
         <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -2722,8 +2727,11 @@
         }
 
         const { subtotal, manualDiscAmt, ambDiscAmt, ambDiscPct, ambHint, ambMissingMin, ambNormalSubtotal, discAmt, total } = getCartTotals();
+        const goTicketBadge = document.getElementById('pos-go-ticket-badge');
+        if (goTicketBadge) goTicketBadge.textContent = totalItems;
         if (mobFab && mobFabTxt) {
           mobFab.classList.toggle('hidden', totalItems === 0);
+          mobFab.classList.toggle('flex', totalItems > 0);
           mobFabTxt.textContent = `Ver Ticket (${totalItems}) · ${fmtMoney(total)}`;
         }
 
@@ -4022,10 +4030,12 @@
         const card = e.target.closest('[data-add-id]');
         if (card) addToCart(card.dataset.addId);
       });
-      document.getElementById('mobile-cart-fab').addEventListener('click', () => {
+      const scrollToTicket = () => {
         const ticket = document.getElementById('pos-ticket-card');
         if (ticket) ticket.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+      };
+      document.getElementById('mobile-cart-fab').addEventListener('click', scrollToTicket);
+      document.getElementById('pos-go-ticket-btn').addEventListener('click', scrollToTicket);
       document.getElementById('vp-close-btn').addEventListener('click', () => document.getElementById('variant-picker-modal').classList.add('hidden'));
       document.getElementById('vp-options').addEventListener('click', e => {
         const btn = e.target.closest('[data-pick-prod]');
