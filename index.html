@@ -175,8 +175,15 @@
         </div>
       </div>
 
+      <!-- Mobile Floating Ticket Button -->
+      <button id="mobile-cart-fab" type="button"
+        class="hidden lg:hidden fixed bottom-4 right-4 z-40 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center gap-2 text-sm font-bold transition">
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        <span id="mobile-cart-fab-text">Ver Ticket (0)</span>
+      </button>
+
       <!-- Right: Ticket / Cart -->
-      <div class="lg:col-span-5 xl:col-span-4">
+      <div id="pos-ticket-card" class="lg:col-span-5 xl:col-span-4">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:sticky lg:top-20 max-h-[calc(100vh-6.5rem)]">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -200,6 +207,23 @@
           </div>
 
           <div class="p-4 border-t border-slate-100 bg-slate-50/70 rounded-b-2xl space-y-3">
+            <!-- Ambassador Code -->
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5">
+                <input id="pos-amb-code" type="text" placeholder="Código embajador (opc.)"
+                  class="flex-1 min-w-0 px-2.5 py-1.5 text-xs uppercase font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button id="pos-amb-apply-btn" type="button"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition">
+                  Aplicar
+                </button>
+                <button id="pos-amb-clear-btn" type="button"
+                  class="hidden px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold shrink-0 transition">
+                  Quitar
+                </button>
+              </div>
+              <p id="pos-amb-msg" class="hidden text-[11px] font-medium"></p>
+            </div>
+
             <!-- Discount -->
             <div class="flex items-center justify-between gap-2 text-sm">
               <label for="pos-discount" class="text-slate-600">Descuento</label>
@@ -217,6 +241,10 @@
               <div class="flex justify-between text-slate-500">
                 <span>Subtotal</span>
                 <span id="cart-subtotal">$0</span>
+              </div>
+              <div id="pos-amb-discount-row" class="hidden flex justify-between text-emerald-600">
+                <span id="pos-amb-discount-label">Embajador</span>
+                <span id="pos-amb-discount-amount">-$0</span>
               </div>
               <div id="cart-discount-row" class="hidden flex justify-between text-emerald-600">
                 <span>Descuento</span>
@@ -1541,20 +1569,91 @@
       let modalVariants = [];
       let wholesaleMode = 'auto'; // 'auto' | 'tier1' | 'tier2'
       let discountType = 'pct'; // 'pct' | 'amt'
+      let posAppliedAmbassador = null;
+
+      function getPosAmbProductLabel(amb) {
+        const names = Array.isArray(amb?.productNames) && amb.productNames.length
+          ? amb.productNames
+          : (amb?.productName ? [amb.productName] : []);
+        if (!names.length) return 'productos seleccionados';
+        if (names.length <= 2) return names.join(', ');
+        return `${names.slice(0, 2).join(', ')} y ${names.length - 2} más`;
+      }
+
+      function getPosAmbEligibleSubtotal(amb) {
+        if (!amb) return 0;
+        const scope = amb.scope || 'ALL';
+        const targetIds = scope === '__PRODUCT__'
+          ? (Array.isArray(amb.productIds) && amb.productIds.length ? amb.productIds : (amb.productId ? [amb.productId] : []))
+          : [];
+        return cart.reduce((s, item) => {
+          const eff = getEffectiveUnitPrice(item);
+          if (eff.isWholesale) return s;
+          if (scope === '__PRODUCT__') {
+            if (!targetIds.some(id => String(id) === String(item.productId))) return s;
+          } else if (scope !== 'ALL') {
+            const p = state.products.find(x => String(x.id) === String(item.productId));
+            const cat = (p && p.category) ? p.category : 'General';
+            if (cat !== scope) return s;
+          }
+          return s + eff.price * item.qty;
+        }, 0);
+      }
+
+      function calcPosAmbDiscount(amb, normalSubtotal) {
+        if (!amb || normalSubtotal <= 0) return { pct: 0, amount: 0, hint: '', missingMin: 0 };
+        if (amb.discountType === 'tiered') {
+          const pct = normalSubtotal >= 35000 ? 10 : (normalSubtotal >= 15001 ? 7 : 5);
+          const amount = Math.round(normalSubtotal * (pct / 100));
+          let hint = '';
+          if (pct === 5) hint = `5% aplicado · Faltan ${fmtMoney(15001 - normalSubtotal)} para 7%`;
+          else if (pct === 7) hint = `7% aplicado · Faltan ${fmtMoney(35000 - normalSubtotal)} para 10%`;
+          else hint = '10% máximo aplicado (desde $35.000)';
+          return { pct, amount, hint, missingMin: 0 };
+        }
+        const minAmt = Math.max(0, Number(amb.minAmount) || 0);
+        if (minAmt > 0 && normalSubtotal < minAmt) {
+          return {
+            pct: 0,
+            amount: 0,
+            missingMin: minAmt - normalSubtotal,
+            hint: `Compra mínima ${fmtMoney(minAmt)} (faltan ${fmtMoney(minAmt - normalSubtotal)})`
+          };
+        }
+        if (amb.discountType === 'amt') {
+          return { pct: 0, amount: Math.min(normalSubtotal, Number(amb.discountValue) || 0), hint: '', missingMin: 0 };
+        }
+        const pct = Number(amb.discountValue) || 0;
+        return { pct, amount: Math.round(normalSubtotal * (pct / 100)), hint: '', missingMin: 0 };
+      }
 
       function getCartTotals() {
         const subtotal = cart.reduce((s, i) => s + getEffectiveUnitPrice(i).price * i.qty, 0);
         const rawVal = Math.max(0, Number(document.getElementById('pos-discount').value) || 0);
-        let discAmt = 0;
+        let manualDiscAmt = 0;
         let discPct = 0;
         if (discountType === 'amt') {
-          discAmt = Math.min(subtotal, Math.round(rawVal));
+          manualDiscAmt = Math.min(subtotal, Math.round(rawVal));
         } else {
           discPct = Math.min(100, rawVal);
-          discAmt = Math.round(subtotal * (discPct / 100));
+          manualDiscAmt = Math.round(subtotal * (discPct / 100));
         }
+        let ambDiscAmt = 0;
+        let ambDiscPct = 0;
+        let ambHint = '';
+        let ambMissingMin = 0;
+        let ambNormalSubtotal = 0;
+        if (posAppliedAmbassador) {
+          ambNormalSubtotal = getPosAmbEligibleSubtotal(posAppliedAmbassador);
+          const res = calcPosAmbDiscount(posAppliedAmbassador, ambNormalSubtotal);
+          ambDiscAmt = Math.min(Math.max(0, subtotal - manualDiscAmt), res.amount);
+          ambDiscPct = res.pct;
+          ambHint = res.hint;
+          ambMissingMin = res.missingMin || 0;
+        }
+        const discAmt = Math.min(subtotal, manualDiscAmt + ambDiscAmt);
         const total = Math.max(0, subtotal - discAmt);
-        return { subtotal, discAmt, discPct, discountType, discountValue: rawVal, total };
+        return { subtotal, manualDiscAmt, ambDiscAmt, ambDiscPct, ambHint, ambMissingMin, ambNormalSubtotal, discAmt, discPct, discountType, discountValue: rawVal, total };
       }
 
       function formatWholesaleSummary(p) {
@@ -2476,9 +2575,9 @@
                     ${formatWholesaleSummary(p) ? `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700">${formatWholesaleSummary(p)}</span>` : ''}
                   </div>
                 </div>
-                <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center justify-between pt-1 gap-1">
                   <span class="text-base font-bold text-emerald-700">${fmtMoney(p.price)}</span>
-                  <span class="text-[10px] text-slate-400">${escapeHtml(p.sku)}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg ${outOfStock ? 'bg-slate-100 text-slate-400' : 'bg-emerald-600 text-white'}">${outOfStock ? 'Agotado' : '+ Agregar'}</span>
                 </div>
               </button>
             `;
@@ -2510,7 +2609,7 @@
       }
 
       function addToCart(productId, variantId = null) {
-        const prod = state.products.find(p => p.id === productId);
+        const prod = state.products.find(p => String(p.id) === String(productId));
         if (!prod) return;
         const hasVars = Array.isArray(prod.variants) && prod.variants.length > 0;
         if (hasVars && !variantId) {
@@ -2518,17 +2617,21 @@
           return;
         }
         let targetName = prod.name;
-        let targetPrice = prod.price;
-        let targetCost = prod.cost;
-        let targetStock = prod.stock;
+        let targetPrice = Number(prod.price) || 0;
+        let targetCost = Number(prod.cost) || 0;
+        let targetStock = Number(prod.stock) || 0;
         if (variantId && hasVars) {
-          const v = prod.variants.find(x => x.id === variantId);
-          if (!v || v.stock <= 0) return;
+          const v = prod.variants.find(x => String(x.id) === String(variantId));
+          if (!v || (Number(v.stock) || 0) <= 0) {
+            showToast('Producto sin stock');
+            return;
+          }
           targetName = `${prod.name} (${v.name})`;
-          targetPrice = Number(v.price) || prod.price;
-          targetCost = Number(v.cost) || prod.cost;
+          targetPrice = Number(v.price) || targetPrice;
+          targetCost = Number(v.cost) || targetCost;
           targetStock = Number(v.stock) || 0;
         } else if (targetStock <= 0) {
+          showToast('Producto sin stock');
           return;
         }
 
@@ -2561,12 +2664,15 @@
           });
         }
         renderCart();
+        showToast('Agregado: ' + targetName);
       }
 
       function renderCart() {
         const list = document.getElementById('cart-items-list');
         const totalItems = cart.reduce((s, i) => s + i.qty, 0);
         document.getElementById('cart-count-badge').textContent = totalItems;
+        const mobFab = document.getElementById('mobile-cart-fab');
+        const mobFabTxt = document.getElementById('mobile-cart-fab-text');
 
         if (cart.length === 0) {
           list.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-slate-400 text-sm py-8">
@@ -2615,13 +2721,58 @@
           `; }).join('');
         }
 
-        const { subtotal, discAmt, total } = getCartTotals();
+        const { subtotal, manualDiscAmt, ambDiscAmt, ambDiscPct, ambHint, ambMissingMin, ambNormalSubtotal, discAmt, total } = getCartTotals();
+        if (mobFab && mobFabTxt) {
+          mobFab.classList.toggle('hidden', totalItems === 0);
+          mobFabTxt.textContent = `Ver Ticket (${totalItems}) · ${fmtMoney(total)}`;
+        }
+
+        const ambMsgEl = document.getElementById('pos-amb-msg');
+        if (posAppliedAmbassador && ambMsgEl) {
+          const scopeNote = posAppliedAmbassador.scope === '__PRODUCT__'
+            ? ` (${getPosAmbProductLabel(posAppliedAmbassador)})`
+            : (posAppliedAmbassador.scope && posAppliedAmbassador.scope !== 'ALL' ? ` (categoría ${posAppliedAmbassador.scope})` : '');
+          if (cart.length === 0) {
+            ambMsgEl.textContent = `Código ${posAppliedAmbassador.code} listo${scopeNote}. Agrega productos para aplicar.`;
+            ambMsgEl.className = 'text-[11px] text-slate-500 font-medium';
+            ambMsgEl.classList.remove('hidden');
+          } else if (ambNormalSubtotal <= 0 && posAppliedAmbassador.scope && posAppliedAmbassador.scope !== 'ALL') {
+            ambMsgEl.textContent = posAppliedAmbassador.scope === '__PRODUCT__'
+              ? `El código ${posAppliedAmbassador.code} aplica solo a: ${getPosAmbProductLabel(posAppliedAmbassador)} (en precio normal).`
+              : `El código ${posAppliedAmbassador.code} aplica solo a la categoría "${posAppliedAmbassador.scope}" (en precio normal).`;
+            ambMsgEl.className = 'text-[11px] text-amber-700 font-medium';
+            ambMsgEl.classList.remove('hidden');
+          } else if (ambMissingMin > 0) {
+            ambMsgEl.textContent = `Código ${posAppliedAmbassador.code}${scopeNote}: ${ambHint}`;
+            ambMsgEl.className = 'text-[11px] text-amber-700 font-medium';
+            ambMsgEl.classList.remove('hidden');
+          } else if (ambHint) {
+            ambMsgEl.textContent = `Código ${posAppliedAmbassador.code}${scopeNote}: ${ambHint}`;
+            ambMsgEl.className = 'text-[11px] text-emerald-700 font-medium';
+            ambMsgEl.classList.remove('hidden');
+          } else if (ambDiscAmt > 0) {
+            ambMsgEl.textContent = `Código ${posAppliedAmbassador.code}${scopeNote} aplicado (-${fmtMoney(ambDiscAmt)}).`;
+            ambMsgEl.className = 'text-[11px] text-emerald-700 font-medium';
+            ambMsgEl.classList.remove('hidden');
+          }
+        }
+
+        const ambRow = document.getElementById('pos-amb-discount-row');
+        if (ambRow) {
+          if (posAppliedAmbassador && ambDiscAmt > 0) {
+            ambRow.classList.remove('hidden');
+            document.getElementById('pos-amb-discount-label').textContent = `Embajador (${posAppliedAmbassador.code}${ambDiscPct ? ' · ' + ambDiscPct + '%' : ''})`;
+            document.getElementById('pos-amb-discount-amount').textContent = '-' + fmtMoney(ambDiscAmt);
+          } else {
+            ambRow.classList.add('hidden');
+          }
+        }
 
         document.getElementById('cart-subtotal').textContent = fmtMoney(subtotal);
         const discRow = document.getElementById('cart-discount-row');
-        if (discAmt > 0) {
+        if (manualDiscAmt > 0) {
           discRow.classList.remove('hidden');
-          document.getElementById('cart-discount-amount').textContent = '-' + fmtMoney(discAmt);
+          document.getElementById('cart-discount-amount').textContent = '-' + fmtMoney(manualDiscAmt);
         } else {
           discRow.classList.add('hidden');
         }
@@ -2730,9 +2881,14 @@
           totalCost,
           paid,
           change,
+          ambassadorCode: posAppliedAmbassador ? posAppliedAmbassador.code : '',
           items: cart.map(c => ({ ...c }))
         };
         state.sales.unshift(sale);
+        if (posAppliedAmbassador && Array.isArray(state.ambassadors)) {
+          const ambObj = state.ambassadors.find(a => String(a.code || '').toUpperCase() === String(posAppliedAmbassador.code || '').toUpperCase());
+          if (ambObj) ambObj.salesCount = (ambObj.salesCount || 0) + 1;
+        }
         if (paymentMethod === 'Fiado') {
           if (!Array.isArray(state.fiados)) state.fiados = [];
           state.fiados.unshift({
@@ -2751,6 +2907,10 @@
           document.getElementById('fiado-deposit').value = 0;
         }
         cart = [];
+        posAppliedAmbassador = null;
+        if (document.getElementById('pos-amb-code')) document.getElementById('pos-amb-code').value = '';
+        if (document.getElementById('pos-amb-msg')) document.getElementById('pos-amb-msg').classList.add('hidden');
+        if (document.getElementById('pos-amb-clear-btn')) document.getElementById('pos-amb-clear-btn').classList.add('hidden');
         document.getElementById('pos-discount').value = 0;
         document.getElementById('cash-received').value = '';
         saveState();
@@ -3862,6 +4022,10 @@
         const card = e.target.closest('[data-add-id]');
         if (card) addToCart(card.dataset.addId);
       });
+      document.getElementById('mobile-cart-fab').addEventListener('click', () => {
+        const ticket = document.getElementById('pos-ticket-card');
+        if (ticket) ticket.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       document.getElementById('vp-close-btn').addEventListener('click', () => document.getElementById('variant-picker-modal').classList.add('hidden'));
       document.getElementById('vp-options').addEventListener('click', e => {
         const btn = e.target.closest('[data-pick-prod]');
@@ -3958,6 +4122,37 @@
           document.getElementById('cash-received').value = btn.dataset.cash === 'exact' ? total : Number(btn.dataset.cash);
           renderCart();
         });
+      });
+      document.getElementById('pos-amb-apply-btn').addEventListener('click', () => {
+        const code = (document.getElementById('pos-amb-code').value || '').trim().toUpperCase().replace(/\s+/g, '');
+        const msgEl = document.getElementById('pos-amb-msg');
+        const clrBtn = document.getElementById('pos-amb-clear-btn');
+        if (!code) {
+          msgEl.textContent = 'Ingresa un código de embajador.';
+          msgEl.className = 'text-[11px] text-amber-700 font-medium';
+          msgEl.classList.remove('hidden');
+          return;
+        }
+        const found = (state.ambassadors || []).find(a => a.active !== false && String(a.code || '').toUpperCase() === code);
+        if (!found) {
+          posAppliedAmbassador = null;
+          msgEl.textContent = 'Código no válido o pausado.';
+          msgEl.className = 'text-[11px] text-rose-600 font-medium';
+          msgEl.classList.remove('hidden');
+          clrBtn.classList.add('hidden');
+          renderCart();
+          return;
+        }
+        posAppliedAmbassador = found;
+        clrBtn.classList.remove('hidden');
+        renderCart();
+      });
+      document.getElementById('pos-amb-clear-btn').addEventListener('click', () => {
+        posAppliedAmbassador = null;
+        document.getElementById('pos-amb-code').value = '';
+        document.getElementById('pos-amb-msg').classList.add('hidden');
+        document.getElementById('pos-amb-clear-btn').classList.add('hidden');
+        renderCart();
       });
       document.getElementById('checkout-btn').addEventListener('click', completeCheckout);
 
