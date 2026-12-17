@@ -364,6 +364,17 @@
             <span class="hidden sm:inline">Escanear</span>
           </button>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="inv-cat-filter" class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Todas las categorías</option>
+          </select>
+          <button id="inv-pause-cat-btn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition whitespace-nowrap">
+            Pausar cat. en web
+          </button>
+          <button id="inv-show-cat-btn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition whitespace-nowrap">
+            Activar cat. en web
+          </button>
+        </div>
         <label class="inline-flex items-center gap-2 text-sm text-slate-700 px-2 cursor-pointer select-none">
           <input id="inv-low-only" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
           Solo stock bajo
@@ -383,6 +394,7 @@
                 <th class="px-4 py-3 text-right">Venta</th>
                 <th class="px-4 py-3 text-right">Margen</th>
                 <th class="px-4 py-3 text-center">Stock</th>
+                <th class="px-4 py-3 text-center">Tienda Web</th>
                 <th class="px-4 py-3 text-right">Acciones</th>
               </tr>
             </thead>
@@ -3020,6 +3032,26 @@
       function renderInventory() {
         const search = document.getElementById('inv-search').value.trim().toLowerCase();
         const lowOnly = document.getElementById('inv-low-only').checked;
+        const catSel = document.getElementById('inv-cat-filter');
+        const pauseCatBtn = document.getElementById('inv-pause-cat-btn');
+        const showCatBtn = document.getElementById('inv-show-cat-btn');
+        let selectedCat = 'ALL';
+        if (catSel) {
+          const curCat = catSel.value || 'ALL';
+          const cats = [...new Set(state.products.map(p => p.category).filter(Boolean))].sort();
+          catSel.innerHTML = '<option value="ALL">Todas las categorías</option>' +
+            cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+          selectedCat = cats.includes(curCat) ? curCat : 'ALL';
+          catSel.value = selectedCat;
+        }
+        if (pauseCatBtn && showCatBtn) {
+          const hasCat = selectedCat !== 'ALL';
+          const catProds = hasCat ? state.products.filter(p => p.category === selectedCat) : [];
+          const anyVisible = catProds.some(p => p.showInStore !== false);
+          const anyPaused = catProds.some(p => p.showInStore === false);
+          pauseCatBtn.classList.toggle('hidden', !(hasCat && anyVisible));
+          showCatBtn.classList.toggle('hidden', !(hasCat && anyPaused));
+        }
 
         const totalUnits = state.products.reduce((s, p) => s + getProductStock(p), 0);
         const totalCostVal = state.products.reduce((s, p) => s + getProductStock(p) * p.cost, 0);
@@ -3033,24 +3065,26 @@
         const filtered = state.products.filter(p => {
           const varTxt = Array.isArray(p.variants) && p.variants.some(v => (v.name || '').toLowerCase().includes(search) || (v.sku || '').toLowerCase().includes(search));
           const matchTxt = !search || p.name.toLowerCase().includes(search) || p.sku.toLowerCase().includes(search) || p.category.toLowerCase().includes(search) || varTxt;
+          const matchCat = selectedCat === 'ALL' || p.category === selectedCat;
           const matchLow = !lowOnly || getProductStock(p) <= p.minStock;
-          return matchTxt && matchLow;
+          return matchTxt && matchCat && matchLow;
         });
 
         const tbody = document.getElementById('inv-table-body');
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No hay productos que coincidan.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">No hay productos que coincidan.</td></tr>`;
           return;
         }
         tbody.innerHTML = filtered.map(p => {
           const totalStock = getProductStock(p);
           const margin = p.price > 0 ? Math.round(((p.price - p.cost) / p.price) * 100) : 0;
           const isLow = totalStock <= p.minStock;
+          const inWeb = p.showInStore !== false;
           const varSummary = Array.isArray(p.variants) && p.variants.length > 0
             ? `<div class="text-[11px] text-blue-700 mt-0.5">${p.variants.map(v => `${escapeHtml(v.name)}: ${v.stock}`).join(' · ')}</div>`
             : '';
           return `
-            <tr class="hover:bg-slate-50/80">
+            <tr class="hover:bg-slate-50/80 ${inWeb ? '' : 'opacity-70'}">
               <td class="px-4 py-3 text-xs text-slate-500 font-mono">${escapeHtml(p.sku)}</td>
               <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(p.name)}${varSummary}</td>
               <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(p.category)}</td>
@@ -3061,6 +3095,13 @@
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${isLow ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">
                   ${totalStock} ${isLow ? '(Bajo)' : ''}
                 </span>
+              </td>
+              <td class="px-4 py-3 text-center whitespace-nowrap">
+                <button type="button" data-toggle-web="${p.id}"
+                  title="${inWeb ? 'Pausar este producto en la tienda web' : 'Volver a mostrar este producto en la tienda web'}"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition border ${inWeb ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">
+                  ${inWeb ? 'En web' : 'Pausado'}
+                </button>
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
                 <button data-edit-prod="${p.id}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">Editar</button>
@@ -4246,6 +4287,35 @@
       // Inventory Events
       document.getElementById('inv-search').addEventListener('input', renderInventory);
       document.getElementById('inv-low-only').addEventListener('change', renderInventory);
+      document.getElementById('inv-cat-filter').addEventListener('change', renderInventory);
+      document.getElementById('inv-pause-cat-btn').addEventListener('click', () => {
+        const cat = document.getElementById('inv-cat-filter').value;
+        if (!cat || cat === 'ALL') return;
+        let count = 0;
+        state.products.forEach(p => {
+          if (p.category === cat && p.showInStore !== false) {
+            p.showInStore = false;
+            count++;
+          }
+        });
+        saveState();
+        renderInventory();
+        showToast(`Categoría "${cat}" pausada en la web (${count} productos)`);
+      });
+      document.getElementById('inv-show-cat-btn').addEventListener('click', () => {
+        const cat = document.getElementById('inv-cat-filter').value;
+        if (!cat || cat === 'ALL') return;
+        let count = 0;
+        state.products.forEach(p => {
+          if (p.category === cat && p.showInStore === false) {
+            p.showInStore = true;
+            count++;
+          }
+        });
+        saveState();
+        renderInventory();
+        showToast(`Categoría "${cat}" activada en la web (${count} productos)`);
+      });
       document.getElementById('add-product-btn').addEventListener('click', () => openProductModal(null));
       document.getElementById('prod-modal-close').addEventListener('click', () => document.getElementById('product-modal').classList.add('hidden'));
       document.getElementById('prod-cancel-btn').addEventListener('click', () => document.getElementById('product-modal').classList.add('hidden'));
@@ -4264,8 +4334,18 @@
         updateProdImagePreview('');
       });
       document.getElementById('inv-table-body').addEventListener('click', e => {
+        const webBtn = e.target.closest('[data-toggle-web]');
         const editBtn = e.target.closest('[data-edit-prod]');
         const delBtn = e.target.closest('[data-del-prod]');
+        if (webBtn) {
+          const prod = state.products.find(p => p.id === webBtn.dataset.toggleWeb);
+          if (!prod) return;
+          prod.showInStore = prod.showInStore === false ? true : false;
+          saveState();
+          renderInventory();
+          showToast(prod.showInStore ? `"${prod.name}" visible en la web` : `"${prod.name}" pausado en la web`);
+          return;
+        }
         if (editBtn) {
           const prod = state.products.find(p => p.id === editBtn.dataset.editProd);
           if (prod) openProductModal(prod);
