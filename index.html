@@ -869,15 +869,38 @@
                   class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
             </div>
+            <div class="space-y-2">
+              <div>
+                <label for="amb-points-mode" class="block text-xs font-medium text-slate-600 mb-1">Cómo suma puntos el embajador</label>
+                <select id="amb-points-mode" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="amount_tiers">Por monto (intervalos personalizables)</option>
+                  <option value="per_sale">Por venta (1 punto por cada venta cerrada)</option>
+                </select>
+              </div>
+              <div id="amb-points-tiers-wrap" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-slate-700">Intervalos de monto y puntos</span>
+                  <button id="amb-add-tier-btn" type="button" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 transition">+ Intervalo</button>
+                </div>
+                <div class="grid grid-cols-12 gap-1.5 text-[10px] font-semibold text-slate-400 px-0.5">
+                  <span class="col-span-4">Desde ($)</span>
+                  <span class="col-span-4">Hasta ($)</span>
+                  <span class="col-span-3">Puntos</span>
+                  <span class="col-span-1"></span>
+                </div>
+                <div id="amb-points-tiers-list" class="space-y-1.5"></div>
+                <p class="text-[10px] text-slate-400">Deja "Hasta ($)" vacío o en 0 para "en adelante".</p>
+              </div>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="amb-goal" class="block text-xs font-medium text-slate-600 mb-1">Meta Ventas (para premio)</label>
-                <input id="amb-goal" type="number" min="1" required value="7"
+                <label for="amb-goal" class="block text-xs font-medium text-slate-600 mb-1">Meta Puntos (para premio)</label>
+                <input id="amb-goal" type="number" min="1" required value="15"
                   class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
                 <label for="amb-reward" class="block text-xs font-medium text-slate-600 mb-1">Premio al completar</label>
-                <input id="amb-reward" type="text" required placeholder="Ej: 1 Perfume 50 ml"
+                <input id="amb-reward" type="text" required placeholder="Ej: Cargador, lentes o perfume"
                   class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
             </div>
@@ -1575,6 +1598,46 @@
       let wholesaleMode = 'auto'; // 'auto' | 'tier1' | 'tier2'
       let discountType = 'pct'; // 'pct' | 'amt'
       let posAppliedAmbassador = null;
+
+      const DEFAULT_AMB_POINTS_TIERS = [
+        { min: 0, max: 8999, points: 1 },
+        { min: 9000, max: 14999, points: 2 },
+        { min: 15000, max: 19999, points: 3 },
+        { min: 20000, max: 29999, points: 4 },
+        { min: 30000, max: 0, points: 5 }
+      ];
+
+      function formatAmbPointsTiers(tiers) {
+        const list = (Array.isArray(tiers) && tiers.length ? tiers : DEFAULT_AMB_POINTS_TIERS)
+          .slice()
+          .sort((a, b) => (Number(a.min) || 0) - (Number(b.min) || 0));
+        return list.map(t => {
+          const minV = Number(t.min) || 0;
+          const maxV = Number(t.max) || 0;
+          const pts = Number(t.points) || 0;
+          const range = maxV > 0 ? `${fmtMoney(minV)}–${fmtMoney(maxV)}` : `${fmtMoney(minV)}+`;
+          return `${range}: ${pts} ${pts === 1 ? 'pt' : 'pts'}`;
+        }).join(' · ');
+      }
+
+      function calcAmbassadorPointsEarned(amb, saleTotal) {
+        const mode = (amb && amb.pointsMode) ? amb.pointsMode : 'per_sale';
+        if (mode !== 'amount_tiers') return 1;
+        const amt = Number(saleTotal) || 0;
+        const tiers = (Array.isArray(amb && amb.pointsTiers) && amb.pointsTiers.length
+          ? amb.pointsTiers
+          : DEFAULT_AMB_POINTS_TIERS)
+          .slice()
+          .sort((a, b) => (Number(a.min) || 0) - (Number(b.min) || 0));
+        for (const t of tiers) {
+          const minV = Number(t.min) || 0;
+          const maxV = Number(t.max) || 0;
+          if (amt >= minV && (maxV <= 0 || amt <= maxV)) {
+            return Math.max(0, Number(t.points) || 0);
+          }
+        }
+        return 0;
+      }
 
       function getPosAmbProductLabel(amb) {
         const names = Array.isArray(amb?.productNames) && amb.productNames.length
@@ -2895,7 +2958,7 @@
         state.sales.unshift(sale);
         if (posAppliedAmbassador && Array.isArray(state.ambassadors)) {
           const ambObj = state.ambassadors.find(a => String(a.code || '').toUpperCase() === String(posAppliedAmbassador.code || '').toUpperCase());
-          if (ambObj) ambObj.salesCount = (ambObj.salesCount || 0) + 1;
+          if (ambObj) ambObj.salesCount = (ambObj.salesCount || 0) + calcAmbassadorPointsEarned(ambObj, sale.total);
         }
         if (paymentMethod === 'Fiado') {
           if (!Array.isArray(state.fiados)) state.fiados = [];
@@ -3386,6 +3449,10 @@
           const discLabel = a.discountType === 'tiered'
             ? 'Escala 5% / 7% / 10%'
             : (a.discountType === 'amt' ? `${fmtMoney(a.discountValue)} desc.${minNote}` : `${a.discountValue}% desc.${minNote}`);
+          const ptsModeLabel = a.pointsMode === 'amount_tiers' ? 'Escala de puntos' : '1 pt por venta';
+          const ptsSummaryHtml = a.pointsMode === 'amount_tiers'
+            ? `<p class="text-[11px] text-blue-700 bg-blue-50/70 border border-blue-100 rounded-lg px-2 py-1 mt-1">${escapeHtml(formatAmbPointsTiers(a.pointsTiers))}</p>`
+            : '';
           return `
             <div class="p-3.5 rounded-xl border ${a.active === false ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200'} space-y-2.5">
               <div class="flex flex-wrap items-start justify-between gap-2">
@@ -3394,6 +3461,7 @@
                     <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs tracking-wide">${escapeHtml(a.code)}</span>
                     <span class="font-semibold text-slate-900 text-sm">${escapeHtml(a.name)}</span>
                     <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${discLabel}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">${ptsModeLabel}</span>
                   </div>
                   <p class="text-xs text-slate-500 mt-1">
                     <span class="font-semibold text-emerald-700">${(() => {
@@ -3406,6 +3474,7 @@
                       return (a.scope && a.scope !== 'ALL') ? 'Categoría: ' + escapeHtml(a.scope) : 'Catálogo completo';
                     })()}</span>${a.category ? ` · ${escapeHtml(a.category)}` : ''} · Premio: <strong>${escapeHtml(a.rewardText || '1 producto gratis')}</strong>
                   </p>
+                  ${ptsSummaryHtml}
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button data-amb-toggle="${a.id}" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 hover:bg-slate-100">
@@ -3416,7 +3485,7 @@
               </div>
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-medium ${ready ? 'text-emerald-700' : 'text-slate-600'}">Progreso: <strong>${count} / ${goal}</strong> ventas ${a.rewardsClaimed ? `· (${a.rewardsClaimed} canjeados)` : ''}</span>
+                  <span class="font-medium ${ready ? 'text-emerald-700' : 'text-slate-600'}">Progreso: <strong>${count} / ${goal}</strong> puntos ${a.rewardsClaimed ? `· (${a.rewardsClaimed} canjeados)` : ''}</span>
                   <div class="flex items-center gap-1">
                     <button data-amb-dec="${a.id}" type="button" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold">-</button>
                     <button data-amb-inc="${a.id}" type="button" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold">+</button>
@@ -4511,6 +4580,64 @@
       });
       document.getElementById('amb-disc-type').dispatchEvent(new Event('change'));
 
+      let ambDraftTiers = DEFAULT_AMB_POINTS_TIERS.map(t => ({ ...t }));
+
+      function renderAmbPointsTiersEditor() {
+        const listEl = document.getElementById('amb-points-tiers-list');
+        if (!listEl) return;
+        listEl.innerHTML = ambDraftTiers.map((t, idx) => `
+          <div class="grid grid-cols-12 gap-1.5 items-center" data-amb-tier-row="${idx}">
+            <input type="number" min="0" value="${Number(t.min) || 0}" data-amb-tier-field="min" data-amb-tier-idx="${idx}"
+              class="col-span-4 px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="number" min="0" value="${Number(t.max) > 0 ? Number(t.max) : ''}" placeholder="Sin tope" data-amb-tier-field="max" data-amb-tier-idx="${idx}"
+              class="col-span-4 px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="number" min="0" value="${Number(t.points) || 0}" data-amb-tier-field="points" data-amb-tier-idx="${idx}"
+              class="col-span-3 px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" data-amb-tier-del="${idx}" title="Quitar intervalo"
+              class="col-span-1 text-slate-400 hover:text-rose-600 text-xs font-bold leading-none py-1">×</button>
+          </div>
+        `).join('');
+      }
+
+      const ambPtsModeSel = document.getElementById('amb-points-mode');
+      const ambPtsWrap = document.getElementById('amb-points-tiers-wrap');
+      if (ambPtsModeSel && ambPtsWrap) {
+        ambPtsModeSel.addEventListener('change', () => {
+          ambPtsWrap.classList.toggle('hidden', ambPtsModeSel.value !== 'amount_tiers');
+        });
+        ambPtsWrap.classList.toggle('hidden', ambPtsModeSel.value !== 'amount_tiers');
+      }
+      renderAmbPointsTiersEditor();
+
+      document.getElementById('amb-add-tier-btn')?.addEventListener('click', () => {
+        const last = ambDraftTiers[ambDraftTiers.length - 1];
+        const nextMin = last ? (Number(last.max) > 0 ? Number(last.max) + 1 : (Number(last.min) || 0) + 10000) : 0;
+        const nextPts = last ? (Number(last.points) || 0) + 1 : 1;
+        ambDraftTiers.push({ min: nextMin, max: 0, points: nextPts });
+        renderAmbPointsTiersEditor();
+      });
+
+      document.getElementById('amb-points-tiers-list')?.addEventListener('input', e => {
+        const inp = e.target.closest('[data-amb-tier-field]');
+        if (!inp) return;
+        const idx = Number(inp.dataset.ambTierIdx);
+        const field = inp.dataset.ambTierField;
+        if (!ambDraftTiers[idx]) return;
+        ambDraftTiers[idx][field] = Math.max(0, Number(inp.value) || 0);
+      });
+
+      document.getElementById('amb-points-tiers-list')?.addEventListener('click', e => {
+        const del = e.target.closest('[data-amb-tier-del]');
+        if (!del) return;
+        if (ambDraftTiers.length <= 1) {
+          showToast('Debe quedar al menos 1 intervalo');
+          return;
+        }
+        const idx = Number(del.dataset.ambTierDel);
+        ambDraftTiers.splice(idx, 1);
+        renderAmbPointsTiersEditor();
+      });
+
       document.getElementById('amb-scope').addEventListener('change', e => {
         const isProd = e.target.value === '__PRODUCT__';
         const wrap = document.getElementById('amb-product-wrap');
@@ -4552,7 +4679,19 @@
         const discountType = document.getElementById('amb-disc-type').value;
         const discountValue = Math.max(1, Number(document.getElementById('amb-disc-val').value) || 10);
         const minAmount = discountType === 'tiered' ? 0 : Math.max(0, Number(document.getElementById('amb-min-amount')?.value) || 0);
-        const goal = Math.max(1, Number(document.getElementById('amb-goal').value) || 7);
+        const pointsMode = document.getElementById('amb-points-mode')?.value || 'amount_tiers';
+        const pointsTiers = pointsMode === 'amount_tiers'
+          ? ambDraftTiers.map(t => ({
+              min: Math.max(0, Number(t.min) || 0),
+              max: Math.max(0, Number(t.max) || 0),
+              points: Math.max(0, Number(t.points) || 0)
+            })).sort((a, b) => a.min - b.min)
+          : [];
+        if (pointsMode === 'amount_tiers' && !pointsTiers.length) {
+          showToast('Agrega al menos un intervalo de puntos');
+          return;
+        }
+        const goal = Math.max(1, Number(document.getElementById('amb-goal').value) || 15);
         const rewardText = document.getElementById('amb-reward').value.trim() || '1 producto gratis';
         if (!name || !code) return;
         if (!Array.isArray(state.ambassadors)) state.ambassadors = [];
@@ -4571,6 +4710,8 @@
           discountType,
           discountValue,
           minAmount,
+          pointsMode,
+          pointsTiers,
           goal,
           salesCount: 0,
           rewardsClaimed: 0,
@@ -4583,9 +4724,12 @@
         document.getElementById('amb-form').reset();
         document.getElementById('amb-scope').value = 'ALL';
         document.getElementById('amb-scope').dispatchEvent(new Event('change'));
+        ambDraftTiers = DEFAULT_AMB_POINTS_TIERS.map(t => ({ ...t }));
+        renderAmbPointsTiersEditor();
+        if (ambPtsModeSel && ambPtsWrap) ambPtsWrap.classList.toggle('hidden', ambPtsModeSel.value !== 'amount_tiers');
         document.getElementById('amb-disc-val').value = 10;
         if (document.getElementById('amb-min-amount')) document.getElementById('amb-min-amount').value = 0;
-        document.getElementById('amb-goal').value = 7;
+        document.getElementById('amb-goal').value = 15;
         document.getElementById('amb-disc-type').dispatchEvent(new Event('change'));
         saveState();
         renderAmbassadors();
@@ -5049,7 +5193,7 @@
         state.sales.unshift(sale);
         if (order.ambassadorCode && Array.isArray(state.ambassadors)) {
           const amb = state.ambassadors.find(a => String(a.code || '').toUpperCase() === String(order.ambassadorCode).toUpperCase());
-          if (amb) amb.salesCount = (amb.salesCount || 0) + 1;
+          if (amb) amb.salesCount = (amb.salesCount || 0) + calcAmbassadorPointsEarned(amb, sale.total);
         }
         saveState();
         return sale;
