@@ -77,6 +77,9 @@
         <button data-tab="merma" class="nav-tab px-2 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap">
           <i data-lucide="trending-down" class="w-4 h-4"></i> Merma
         </button>
+        <button data-tab="returns" class="nav-tab px-2 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Devoluciones
+        </button>
         <button data-tab="ambassadors" class="nav-tab px-2 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap">
           <i data-lucide="award" class="w-4 h-4"></i> Embajadores
         </button>
@@ -124,6 +127,9 @@
       </button>
       <button data-tab="merma" class="nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
         <i data-lucide="trending-down" class="w-4 h-4"></i> Control de Merma
+      </button>
+      <button data-tab="returns" class="nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Devoluciones
       </button>
       <button data-tab="ambassadors" class="nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
         <i data-lucide="award" class="w-4 h-4"></i> Embajadores y Códigos
@@ -812,6 +818,114 @@
       </div>
     </section>
 
+    <!-- VIEW: RETURNS / DEVOLUCIONES -->
+    <section id="view-returns" class="tab-view hidden space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">Devoluciones</h2>
+        <p class="text-sm text-slate-500">Registra devoluciones totales o parciales, elige el motivo y decide si el stock vuelve a inventario.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Devoluciones Registradas</p>
+          <p id="ret-kpi-count" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Monto Total Devuelto</p>
+          <p id="ret-kpi-amount" class="text-2xl font-bold text-rose-600 mt-1">$0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Unidades Devueltas</p>
+          <p id="ret-kpi-units" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Return Form -->
+        <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-semibold text-slate-900 flex items-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-600"></i> Registrar Devolución
+          </h3>
+          <form id="ret-form" class="space-y-3">
+            <div>
+              <label for="ret-sale-select" class="block text-xs font-medium text-slate-600 mb-1">Venta / Ticket</label>
+              <select id="ret-sale-select" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">Selecciona un ticket...</option>
+              </select>
+            </div>
+            <div>
+              <label for="ret-type" class="block text-xs font-medium text-slate-600 mb-1">Tipo de devolución</label>
+              <select id="ret-type" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="total">Devolución total</option>
+                <option value="partial">Devolución parcial</option>
+              </select>
+            </div>
+            <div id="ret-items-wrap" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                <span>Productos a devolver</span>
+                <span id="ret-orig-total" class="text-slate-400 font-normal">Ticket: $0</span>
+              </div>
+              <div id="ret-items-list" class="space-y-1.5 text-xs"></div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+                <span class="text-slate-600 font-medium">Devolver del subtotal:</span>
+                <div class="flex items-center gap-1.5">
+                  <select id="ret-refund-mode" class="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold">
+                    <option value="pct">%</option>
+                    <option value="amt">$</option>
+                  </select>
+                  <input id="ret-refund-val" type="number" min="0" value="100"
+                    class="w-20 px-2 py-1 text-right text-xs font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                </div>
+              </div>
+              <p id="ret-items-sub-note" class="text-[10px] text-slate-400 text-right">Subtotal productos elegidos: $0</p>
+              <div class="flex items-center justify-between mt-1 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                <span class="text-xs font-bold text-rose-900">Monto a devolver</span>
+                <span id="ret-preview-total" class="text-base font-extrabold text-rose-700">$0</span>
+              </div>
+            </div>
+            <div>
+              <label for="ret-reason" class="block text-xs font-medium text-slate-600 mb-1">Motivo de la devolución</label>
+              <select id="ret-reason" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Producto defectuoso o dañado">Producto defectuoso o dañado</option>
+                <option value="Error en el pedido / equivocado">Error en el pedido / equivocado</option>
+                <option value="Cliente se arrepintió">Cliente se arrepintió</option>
+                <option value="Cambio de modelo, talla o versión">Cambio de modelo, talla o versión</option>
+                <option value="Demora en entrega o envío">Demora en entrega o envío</option>
+                <option value="Otro">Otro (escribir manual)</option>
+              </select>
+            </div>
+            <div id="ret-reason-other-wrap" class="hidden">
+              <label for="ret-reason-other" class="block text-xs font-medium text-slate-600 mb-1">Especifica el motivo</label>
+              <input id="ret-reason-other" type="text" placeholder="Ej: Empaque abierto, no le gustó el aroma..."
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+              <input id="ret-restock" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span>Reingresar productos al stock disponible</span>
+            </label>
+            <div>
+              <label for="ret-note" class="block text-xs font-medium text-slate-600 mb-1">Nota adicional (opc.)</label>
+              <input id="ret-note" type="text" placeholder="Ej: Se reembolsó por transferencia"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+              Registrar Devolución
+            </button>
+          </form>
+        </div>
+
+        <!-- Returns History -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-slate-900">Historial de Devoluciones</h3>
+            <input id="ret-search" type="text" placeholder="Buscar ticket o motivo..."
+              class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div id="ret-list" class="p-4 space-y-2.5 overflow-y-auto max-h-[520px]"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- VIEW 5B: AMBASSADORS -->
     <section id="view-ambassadors" class="tab-view hidden space-y-5">
       <div>
@@ -837,6 +951,11 @@
                 <input id="amb-code" type="text" required placeholder="Ej: CAMI10"
                   class="w-full px-3 py-2 text-sm uppercase font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
+            </div>
+            <div>
+              <label for="amb-email" class="block text-xs font-medium text-slate-600 mb-1">Correo del Embajador (para su portal)</label>
+              <input id="amb-email" type="email" placeholder="Ej: camila@correo.com (opc.)"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -991,6 +1110,39 @@
           <div class="relative h-64 sm:h-72 w-full">
             <canvas id="dash-cat-chart"></canvas>
           </div>
+        </div>
+      </div>
+
+      <!-- Returns Summary in Dashboard -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-semibold text-slate-900 text-sm flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-600"></i> Devoluciones del Período
+            </h3>
+            <p class="text-[11px] text-slate-500">Resumen de devoluciones totales/parciales y motivos más frecuentes</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold"><span id="dash-ret-count">0</span> dev.</span>
+            <span class="font-bold text-rose-700" id="dash-ret-total">$0</span>
+          </div>
+        </div>
+        <div class="p-4 space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-50/70 p-3.5 rounded-xl border border-slate-100 min-w-0">
+              <h4 class="font-semibold text-slate-800 text-xs mb-2.5">Top Productos más Devueltos (unidades)</h4>
+              <div class="relative h-56 sm:h-64 w-full">
+                <canvas id="dash-ret-prod-chart"></canvas>
+              </div>
+            </div>
+            <div class="lg:col-span-5 bg-slate-50/70 p-3.5 rounded-xl border border-slate-100 min-w-0">
+              <h4 class="font-semibold text-slate-800 text-xs mb-2.5">Motivos de Devolución más Frecuentes</h4>
+              <div class="relative h-56 sm:h-64 w-full">
+                <canvas id="dash-ret-reason-chart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div id="dash-returns-body"></div>
         </div>
       </div>
 
@@ -1576,6 +1728,7 @@
           ],
           fiados: [],
           mermas: [],
+          returns: [],
           ambassadors: [
             { id: 'amb1', name: 'Camila (Ejemplo)', code: 'CAMI10', scope: 'ALL', category: 'Perfumes 50 ml', discountType: 'tiered', discountValue: 0, goal: 7, salesCount: 3, rewardsClaimed: 0, rewardText: '1 Perfume 50 ml gratis', active: true },
             { id: 'amb2', name: 'Matías (Ejemplo)', code: 'LUZ500', scope: 'Iluminación', category: 'Luces Solares', discountType: 'amt', discountValue: 500, goal: 7, salesCount: 7, rewardsClaimed: 0, rewardText: '1 Luz Solar gratis', active: true }
@@ -1605,6 +1758,8 @@
       let salesChartInstance = null;
       let dashTopChartInstance = null;
       let dashCatChartInstance = null;
+      let dashRetProdChartInstance = null;
+      let dashRetReasonChartInstance = null;
       let lastDashboardSnapshot = null;
       let confirmCallback = null;
       let html5QrScanner = null;
@@ -1815,6 +1970,7 @@
               }
               if (!Array.isArray(parsed.fiados)) parsed.fiados = [];
               if (!Array.isArray(parsed.mermas)) parsed.mermas = [];
+              if (!Array.isArray(parsed.returns)) parsed.returns = [];
               return parsed;
             }
           }
@@ -1915,21 +2071,35 @@
           if (JSON.stringify(publicProducts).length > 880000) {
             showToast('Aviso: muchas fotos en catálogo web; considera ocultar productos o quitar fotos antiguas.');
           }
+          const hashPair = async (emailStr, codeStr) => {
+            const raw = String(emailStr || '').trim().toLowerCase() + '::' + String(codeStr || '').trim().toUpperCase();
+            if (!window.crypto || !window.crypto.subtle) return btoa(unescape(encodeURIComponent(raw)));
+            const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          };
+          const publicAmbassadors = await Promise.all((state.ambassadors || []).filter(a => a.active !== false).map(async a => ({
+            code: a.code,
+            name: a.name,
+            scope: a.scope || 'ALL',
+            productIds: Array.isArray(a.productIds) && a.productIds.length ? a.productIds : (a.productId ? [a.productId] : []),
+            productNames: Array.isArray(a.productNames) && a.productNames.length ? a.productNames : (a.productName ? [a.productName] : []),
+            category: a.category || '',
+            discountType: a.discountType || 'pct',
+            discountValue: Number(a.discountValue) || 0,
+            minAmount: Number(a.minAmount) || 0,
+            pointsMode: a.pointsMode || 'per_sale',
+            pointsTiers: Array.isArray(a.pointsTiers) ? a.pointsTiers : [],
+            salesCount: Math.max(0, Number(a.salesCount) || 0),
+            goal: Math.max(1, Number(a.goal) || 15),
+            rewardsClaimed: Math.max(0, Number(a.rewardsClaimed) || 0),
+            rewardText: a.rewardText || '1 producto gratis',
+            loginHash: a.email ? await hashPair(a.email, a.code) : ''
+          })));
           await fbDb.collection('catalog').doc(currentUser.uid).set({
             storeName: (state.settings && state.settings.storeName) || 'Jalu Emporio',
             whatsapp: (state.settings && state.settings.whatsapp) || '56954362256',
             products: publicProducts,
-            ambassadors: (state.ambassadors || []).filter(a => a.active !== false).map(a => ({
-              code: a.code,
-              name: a.name,
-              scope: a.scope || 'ALL',
-              productIds: Array.isArray(a.productIds) && a.productIds.length ? a.productIds : (a.productId ? [a.productId] : []),
-              productNames: Array.isArray(a.productNames) && a.productNames.length ? a.productNames : (a.productName ? [a.productName] : []),
-              category: a.category || '',
-              discountType: a.discountType || 'pct',
-              discountValue: Number(a.discountValue) || 0,
-              minAmount: Number(a.minAmount) || 0
-            })),
+            ambassadors: publicAmbassadors,
             updatedAt: Date.now()
           });
         } catch (err) {
@@ -2218,6 +2388,7 @@
               purchases: remote.purchases || [],
               fiados: remote.fiados || [],
               mermas: remote.mermas || [],
+              returns: remote.returns || [],
               ambassadors: remote.ambassadors || []
             };
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -3521,7 +3692,7 @@
                         return `Productos (${names.length}): ${preview}`;
                       }
                       return (a.scope && a.scope !== 'ALL') ? 'Categoría: ' + escapeHtml(a.scope) : 'Catálogo completo';
-                    })()}</span>${a.category ? ` · ${escapeHtml(a.category)}` : ''} · Premio: <strong>${escapeHtml(a.rewardText || '1 producto gratis')}</strong>
+                    })()}</span>${a.category ? ` · ${escapeHtml(a.category)}` : ''} · Premio: <strong>${escapeHtml(a.rewardText || '1 producto gratis')}</strong>${a.email ? ` · Portal: <strong>${escapeHtml(a.email)}</strong>` : ''}
                   </p>
                   ${ptsSummaryHtml}
                 </div>
@@ -3730,6 +3901,125 @@
         }
       }
 
+      // ---- RENDER RETURNS / DEVOLUCIONES ----
+      function renderReturnItemsPreview() {
+        const saleId = document.getElementById('ret-sale-select')?.value;
+        const type = document.getElementById('ret-type')?.value || 'total';
+        const wrap = document.getElementById('ret-items-wrap');
+        const listEl = document.getElementById('ret-items-list');
+        const totalEl = document.getElementById('ret-preview-total');
+        if (!wrap || !listEl) return;
+        const sale = (state.sales || []).find(s => s.id === saleId);
+        if (!sale) {
+          wrap.classList.add('hidden');
+          listEl.innerHTML = '';
+          if (totalEl) totalEl.textContent = '$0';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        const origEl = document.getElementById('ret-orig-total');
+        if (origEl) origEl.textContent = `Ticket original: ${fmtMoney(sale.total)}`;
+        const saleSub = sale.subtotal || sale.total || 1;
+        const discFactor = saleSub > 0 ? (sale.total / saleSub) : 1;
+        listEl.innerHTML = (sale.items || []).map((item, idx) => {
+          const maxQty = Math.max(1, Number(item.qty) || 1);
+          const retQty = type === 'total' ? maxQty : maxQty;
+          const unitPaid = Math.round((Number(item.price) || 0) * discFactor);
+          return `
+            <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-lg border border-slate-200">
+              <div class="min-w-0">
+                <p class="font-medium text-slate-800 truncate">${escapeHtml(item.name)}</p>
+                <p class="text-[10px] text-slate-500">Vendido: ${maxQty} un. · ${fmtMoney(unitPaid)} c/u</p>
+              </div>
+              <input type="number" min="0" max="${maxQty}" value="${retQty}"
+                data-ret-qty-idx="${idx}" data-ret-unit="${unitPaid}"
+                ${type === 'total' ? 'readonly' : ''}
+                class="w-16 px-2 py-1 text-right text-xs font-semibold rounded-lg border border-slate-200 ${type === 'total' ? 'bg-slate-100 text-slate-600' : 'bg-white'}" />
+            </div>
+          `;
+        }).join('');
+        updateReturnPreviewTotal();
+      }
+
+      function calcReturnTotalsFromForm() {
+        let itemsSub = 0;
+        document.querySelectorAll('[data-ret-qty-idx]').forEach(inp => {
+          const q = Math.max(0, Math.min(Number(inp.max) || 0, Number(inp.value) || 0));
+          const u = Number(inp.dataset.retUnit) || 0;
+          itemsSub += q * u;
+        });
+        const mode = document.getElementById('ret-refund-mode')?.value || 'pct';
+        const rawVal = Math.max(0, Number(document.getElementById('ret-refund-val')?.value) || 0);
+        const refundTotal = mode === 'amt'
+          ? Math.min(itemsSub, Math.round(rawVal))
+          : Math.round(itemsSub * Math.min(100, rawVal) / 100);
+        return { itemsSub, mode, rawVal, refundTotal };
+      }
+
+      function updateReturnPreviewTotal() {
+        const totalEl = document.getElementById('ret-preview-total');
+        const subEl = document.getElementById('ret-items-sub-note');
+        if (!totalEl) return;
+        const { itemsSub, mode, rawVal, refundTotal } = calcReturnTotalsFromForm();
+        if (subEl) {
+          const pctInfo = mode === 'pct' ? ` (${Math.min(100, rawVal)}%)` : '';
+          subEl.textContent = `Subtotal productos elegidos: ${fmtMoney(itemsSub)}${pctInfo}`;
+        }
+        totalEl.textContent = fmtMoney(refundTotal);
+      }
+
+      function renderReturns() {
+        const returns = Array.isArray(state.returns) ? state.returns : [];
+        const totalAmt = returns.reduce((s, r) => s + (Number(r.refundTotal) || 0), 0);
+        const totalUnits = returns.reduce((s, r) => s + (r.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0), 0);
+        if (document.getElementById('ret-kpi-count')) document.getElementById('ret-kpi-count').textContent = returns.length;
+        if (document.getElementById('ret-kpi-amount')) document.getElementById('ret-kpi-amount').textContent = fmtMoney(totalAmt);
+        if (document.getElementById('ret-kpi-units')) document.getElementById('ret-kpi-units').textContent = totalUnits;
+
+        const sel = document.getElementById('ret-sale-select');
+        if (sel) {
+          const cur = sel.value;
+          const sales = (state.sales || []).slice(0, 120);
+          sel.innerHTML = '<option value="">Selecciona un ticket...</option>' +
+            sales.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.id)} · ${fmtDate(s.date)} · ${fmtMoney(s.total)}</option>`).join('');
+          if (sales.some(s => s.id === cur)) sel.value = cur;
+        }
+        renderReturnItemsPreview();
+
+        const q = (document.getElementById('ret-search')?.value || '').trim().toLowerCase();
+        const filtered = returns.filter(r => !q || String(r.saleId || '').toLowerCase().includes(q) || String(r.reason || '').toLowerCase().includes(q));
+        const listEl = document.getElementById('ret-list');
+        if (!listEl) return;
+        if (!filtered.length) {
+          listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Aún no hay devoluciones registradas.</p>';
+          return;
+        }
+        listEl.innerHTML = filtered.map(r => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-slate-900">${escapeHtml(r.saleId)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.type === 'total' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
+                    ${r.type === 'total' ? 'Total' : 'Parcial'}
+                  </span>
+                  ${r.restocked ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Stock reingresado</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">Sin reingreso</span>'}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">${fmtDate(r.date)} · Motivo: <strong class="text-slate-700">${escapeHtml(r.reason)}</strong></p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-bold text-rose-700">-${fmtMoney(r.refundTotal)}</p>
+                <button type="button" data-ret-del="${r.id}" class="text-[10px] text-rose-600 hover:underline mt-0.5">Eliminar</button>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-600 border-t border-slate-200/70 pt-1">
+              ${(r.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}`).join(' · ')}
+            </div>
+            ${r.note ? `<p class="text-[11px] italic text-slate-500">"${escapeHtml(r.note)}"</p>` : ''}
+          </div>
+        `).join('');
+      }
+
       // ---- RENDER DASHBOARD ----
       function renderDashboard() {
         const dashFilter = dateFilters.dashboard;
@@ -3867,6 +4157,95 @@
               </tr>
             `;
           }).join('');
+        }
+
+        // Returns summary in period
+        const periodReturns = (state.returns || []).filter(r => matchesDateFilter(r.date, dashFilter));
+        const retTotalAmt = periodReturns.reduce((s, r) => s + (Number(r.refundTotal) || 0), 0);
+        const retCountEl = document.getElementById('dash-ret-count');
+        const retTotalEl = document.getElementById('dash-ret-total');
+        const retBodyEl = document.getElementById('dash-returns-body');
+        if (retCountEl) retCountEl.textContent = periodReturns.length;
+        if (retTotalEl) retTotalEl.textContent = fmtMoney(retTotalAmt);
+        const retByReason = {};
+        const retByProd = {};
+        periodReturns.forEach(r => {
+          const key = r.reason || 'Otro';
+          if (!retByReason[key]) retByReason[key] = { reason: key, count: 0, total: 0, partial: 0, full: 0 };
+          retByReason[key].count += 1;
+          retByReason[key].total += Number(r.refundTotal) || 0;
+          if (r.type === 'partial') retByReason[key].partial += 1;
+          else retByReason[key].full += 1;
+          (r.items || []).forEach(it => {
+            const pName = it.name || 'Producto';
+            retByProd[pName] = (retByProd[pName] || 0) + (Number(it.qty) || 0);
+          });
+        });
+
+        if (window.Chart) {
+          const topRetProds = Object.entries(retByProd).sort((a, b) => b[1] - a[1]).slice(0, 8);
+          const ctxRetProd = document.getElementById('dash-ret-prod-chart')?.getContext('2d');
+          if (ctxRetProd) {
+            if (dashRetProdChartInstance) dashRetProdChartInstance.destroy();
+            dashRetProdChartInstance = new Chart(ctxRetProd, {
+              type: 'bar',
+              data: {
+                labels: topRetProds.length ? topRetProds.map(x => x[0].slice(0, 22)) : ['Sin datos'],
+                datasets: [{
+                  label: 'Unidades devueltas',
+                  data: topRetProds.length ? topRetProds.map(x => x[1]) : [0],
+                  backgroundColor: '#f43f5e',
+                  borderRadius: 6
+                }]
+              },
+              options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+              }
+            });
+          }
+
+          const reasonEntries = Object.values(retByReason).sort((a, b) => b.count - a.count);
+          const retPalette = ['#f43f5e', '#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#64748b'];
+          const ctxRetReason = document.getElementById('dash-ret-reason-chart')?.getContext('2d');
+          if (ctxRetReason) {
+            if (dashRetReasonChartInstance) dashRetReasonChartInstance.destroy();
+            dashRetReasonChartInstance = new Chart(ctxRetReason, {
+              type: 'doughnut',
+              data: {
+                labels: reasonEntries.length ? reasonEntries.map(x => x.reason) : ['Sin datos'],
+                datasets: [{
+                  data: reasonEntries.length ? reasonEntries.map(x => x.count) : [1],
+                  backgroundColor: reasonEntries.length ? reasonEntries.map((_, i) => retPalette[i % retPalette.length]) : ['#e2e8f0']
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+              }
+            });
+          }
+        }
+
+        if (retBodyEl) {
+          if (!periodReturns.length) {
+            retBodyEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Sin devoluciones en este período.</p>';
+          } else {
+            const rows = Object.values(retByReason).sort((a, b) => b.total - a.total);
+            retBodyEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${rows.map(x => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-800 truncate">${escapeHtml(x.reason)}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${x.count} dev. (${x.full} total · ${x.partial} parcial)</p>
+                </div>
+                <span class="font-bold text-rose-700 shrink-0">-${fmtMoney(x.total)}</span>
+              </div>
+            `).join('')}</div>`;
+          }
         }
 
         // Stale Products
@@ -4101,6 +4480,7 @@
         else if (activeTab === 'fiados') renderFiados();
         else if (activeTab === 'reservations') { expireOldReservations(); renderReservations(); }
         else if (activeTab === 'merma') renderMerma();
+        else if (activeTab === 'returns') renderReturns();
         else if (activeTab === 'ambassadors') renderAmbassadors();
         refreshIcons();
       }
@@ -4654,6 +5034,99 @@
       document.getElementById('dash-search').addEventListener('input', renderDashboard);
       document.getElementById('dash-export-btn').addEventListener('click', exportDashboardExcel);
 
+      // Returns Events
+      document.getElementById('ret-sale-select')?.addEventListener('change', renderReturnItemsPreview);
+      document.getElementById('ret-type')?.addEventListener('change', renderReturnItemsPreview);
+      document.getElementById('ret-items-list')?.addEventListener('input', updateReturnPreviewTotal);
+      document.getElementById('ret-refund-mode')?.addEventListener('change', e => {
+        const valEl = document.getElementById('ret-refund-val');
+        const { itemsSub } = calcReturnTotalsFromForm();
+        if (valEl) valEl.value = e.target.value === 'amt' ? itemsSub : 100;
+        updateReturnPreviewTotal();
+      });
+      document.getElementById('ret-refund-val')?.addEventListener('input', updateReturnPreviewTotal);
+      document.getElementById('ret-search')?.addEventListener('input', renderReturns);
+      document.getElementById('ret-reason')?.addEventListener('change', e => {
+        const isOther = e.target.value === 'Otro';
+        const wrap = document.getElementById('ret-reason-other-wrap');
+        const inp = document.getElementById('ret-reason-other');
+        if (wrap) wrap.classList.toggle('hidden', !isOther);
+        if (inp) inp.required = isOther;
+      });
+      document.getElementById('ret-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const saleId = document.getElementById('ret-sale-select').value;
+        const sale = (state.sales || []).find(s => s.id === saleId);
+        if (!sale) { showToast('Selecciona un ticket válido'); return; }
+        const type = document.getElementById('ret-type').value;
+        const rawReason = document.getElementById('ret-reason').value;
+        const otherTxt = (document.getElementById('ret-reason-other')?.value || '').trim();
+        if (rawReason === 'Otro' && !otherTxt) { showToast('Escribe el motivo de la devolución'); return; }
+        const reason = rawReason === 'Otro' ? otherTxt : rawReason;
+        const restocked = document.getElementById('ret-restock').checked;
+        const note = (document.getElementById('ret-note')?.value || '').trim();
+
+        const returnedItems = [];
+        document.querySelectorAll('[data-ret-qty-idx]').forEach(inp => {
+          const idx = Number(inp.dataset.retQtyIdx);
+          const qty = Math.max(0, Math.min(Number(inp.max) || 0, Number(inp.value) || 0));
+          const unitPaid = Number(inp.dataset.retUnit) || 0;
+          const orig = (sale.items || [])[idx];
+          if (qty > 0 && orig) {
+            returnedItems.push({ productId: orig.productId, variantId: orig.variantId || null, name: orig.name, qty, unitPaid });
+          }
+        });
+        if (!returnedItems.length) { showToast('Indica al menos 1 unidad a devolver'); return; }
+        const { itemsSub, mode: refundMode, rawVal: refundValue, refundTotal } = calcReturnTotalsFromForm();
+
+        if (restocked) {
+          returnedItems.forEach(ri => {
+            const p = state.products.find(x => String(x.id) === String(ri.productId));
+            if (!p) return;
+            if (ri.variantId && Array.isArray(p.variants)) {
+              const v = p.variants.find(x => String(x.id) === String(ri.variantId));
+              if (v) v.stock = (Number(v.stock) || 0) + ri.qty;
+              p.stock = getProductStock(p);
+            } else {
+              p.stock = (Number(p.stock) || 0) + ri.qty;
+            }
+          });
+        }
+        if (!Array.isArray(state.returns)) state.returns = [];
+        state.returns.unshift({
+          id: 'DEV-' + Date.now().toString().slice(-6),
+          saleId: sale.id,
+          date: new Date().toISOString(),
+          type,
+          reason,
+          restocked,
+          note,
+          refundMode,
+          refundValue,
+          itemsSubtotal: itemsSub,
+          refundTotal,
+          items: returnedItems
+        });
+        document.getElementById('ret-form').reset();
+        if (document.getElementById('ret-refund-mode')) document.getElementById('ret-refund-mode').value = 'pct';
+        if (document.getElementById('ret-refund-val')) document.getElementById('ret-refund-val').value = 100;
+        document.getElementById('ret-reason-other-wrap')?.classList.add('hidden');
+        document.getElementById('ret-restock').checked = true;
+        saveState();
+        renderReturns();
+        showToast(`Devolución registrada (${fmtMoney(refundTotal)})`);
+      });
+      document.getElementById('ret-list')?.addEventListener('click', e => {
+        const del = e.target.closest('[data-ret-del]');
+        if (!del) return;
+        openConfirm('Eliminar devolución', '¿Seguro que deseas eliminar este registro de devolución?', () => {
+          state.returns = (state.returns || []).filter(r => r.id !== del.dataset.retDel);
+          saveState();
+          renderReturns();
+          showToast('Devolución eliminada');
+        });
+      });
+
       // Ambassadors Events
       document.getElementById('amb-disc-type').addEventListener('change', e => {
         const valInput = document.getElementById('amb-disc-val');
@@ -4750,6 +5223,7 @@
         e.preventDefault();
         const name = document.getElementById('amb-name').value.trim();
         const code = document.getElementById('amb-code').value.trim().toUpperCase().replace(/\s+/g, '');
+        const email = (document.getElementById('amb-email')?.value || '').trim().toLowerCase();
         const scope = document.getElementById('amb-scope').value || 'ALL';
         let productIds = [];
         let productNames = [];
@@ -4792,6 +5266,7 @@
           id: 'amb_' + Date.now(),
           name,
           code,
+          email,
           scope,
           productIds,
           productNames,
