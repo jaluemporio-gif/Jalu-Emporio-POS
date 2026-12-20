@@ -589,10 +589,12 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Ventas Totales</p>
           <p id="rep-kpi-sales" class="text-2xl font-bold text-emerald-600 mt-1">$0</p>
+          <p id="rep-kpi-sales-sub" class="text-[11px] text-rose-600 mt-0.5 hidden"></p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Ganancia Bruta Est.</p>
           <p id="rep-kpi-profit" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+          <p id="rep-kpi-profit-sub" class="text-[11px] text-rose-600 mt-0.5 hidden"></p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Tickets Emitidos</p>
@@ -3552,18 +3554,65 @@
       }
 
       // ---- RENDER REPORTS ----
+      function getReturnItemCost(ret, ri) {
+        if (ri && Number(ri.cost) > 0) return Number(ri.cost);
+        const origSale = (state.sales || []).find(s => s.id === ret.saleId);
+        if (origSale && Array.isArray(origSale.items)) {
+          const origItem = origSale.items.find(i => String(i.productId) === String(ri.productId) && String(i.variantId || '') === String(ri.variantId || ''));
+          if (origItem && Number(origItem.cost) > 0) return Number(origItem.cost);
+        }
+        const prod = (state.products || []).find(p => String(p.id) === String(ri.productId));
+        return prod ? (Number(prod.cost) || 0) : 0;
+      }
+
+      function getReturnImpact(ret) {
+        const refundAmt = Math.max(0, Number(ret.refundTotal) || 0);
+        let recoveredCost = 0;
+        if (ret.restocked && !ret.mermaMode) {
+          (ret.items || []).forEach(ri => {
+            recoveredCost += getReturnItemCost(ret, ri) * (Number(ri.qty) || 0);
+          });
+        }
+        const profitImpact = Math.max(0, refundAmt - recoveredCost);
+        return { refundAmt, recoveredCost, profitImpact };
+      }
+
       function renderReports() {
         const repFilter = dateFilters.reports;
         document.getElementById('rep-range-label').textContent = formatRangeLabel(repFilter);
         const methodFilter = document.getElementById('rep-method-filter').value;
         const periodSales = state.sales.filter(s => isSaleSettled(s) && matchesDateFilter(s.date, repFilter));
-        const totalSales = periodSales.reduce((s, x) => s + x.total, 0);
+        const periodReturns = (state.returns || []).filter(r => matchesDateFilter(r.date, repFilter));
+        const retRefundTotal = periodReturns.reduce((s, r) => s + getReturnImpact(r).refundAmt, 0);
+        const retProfitImpact = periodReturns.reduce((s, r) => s + getReturnImpact(r).profitImpact, 0);
+
+        const grossSales = periodSales.reduce((s, x) => s + x.total, 0);
+        const totalSales = grossSales - retRefundTotal;
         const totalCost = periodSales.reduce((s, x) => s + (x.totalCost || 0), 0);
-        const profit = totalSales - totalCost;
-        const avg = periodSales.length > 0 ? Math.round(totalSales / periodSales.length) : 0;
+        const grossProfit = grossSales - totalCost;
+        const profit = grossProfit - retProfitImpact;
+        const avg = periodSales.length > 0 ? Math.round(grossSales / periodSales.length) : 0;
 
         document.getElementById('rep-kpi-sales').textContent = fmtMoney(totalSales);
         document.getElementById('rep-kpi-profit').textContent = fmtMoney(profit);
+        const repSalesSub = document.getElementById('rep-kpi-sales-sub');
+        if (repSalesSub) {
+          if (retRefundTotal > 0) {
+            repSalesSub.textContent = `Desc. dev.: -${fmtMoney(retRefundTotal)} (${periodReturns.length})`;
+            repSalesSub.classList.remove('hidden');
+          } else {
+            repSalesSub.classList.add('hidden');
+          }
+        }
+        const repProfitSub = document.getElementById('rep-kpi-profit-sub');
+        if (repProfitSub) {
+          if (retProfitImpact > 0) {
+            repProfitSub.textContent = `Desc. dev.: -${fmtMoney(retProfitImpact)}`;
+            repProfitSub.classList.remove('hidden');
+          } else {
+            repProfitSub.classList.add('hidden');
+          }
+        }
         document.getElementById('rep-kpi-tickets').textContent = periodSales.length;
         document.getElementById('rep-kpi-avg').textContent = fmtMoney(avg);
 
@@ -4117,10 +4166,15 @@
           });
         });
 
-        const totalRev = prorateDiscounts ? totalNetRev : sumItemRev;
-        const totalProfit = prorateDiscounts ? (totalNetRev - totalCost) : sumItemProfit;
-        const marginBase = totalNetRev > 0 ? totalNetRev : totalRev;
-        const netProfit = totalNetRev - totalCost;
+        const dashPeriodReturns = (state.returns || []).filter(r => matchesDateFilter(r.date, dashFilter));
+        const dashRetRefund = dashPeriodReturns.reduce((s, r) => s + getReturnImpact(r).refundAmt, 0);
+        const dashRetProfitImpact = dashPeriodReturns.reduce((s, r) => s + getReturnImpact(r).profitImpact, 0);
+
+        const totalRev = prorateDiscounts ? (totalNetRev - dashRetRefund) : sumItemRev;
+        const totalProfit = prorateDiscounts ? (totalNetRev - totalCost - dashRetProfitImpact) : sumItemProfit;
+        const adjustedNetRev = totalNetRev - dashRetRefund;
+        const netProfit = (totalNetRev - totalCost) - dashRetProfitImpact;
+        const marginBase = adjustedNetRev > 0 ? adjustedNetRev : totalRev;
         const marginPct = marginBase > 0 ? Math.round((netProfit / marginBase) * 100) : 0;
 
         const discNoteEl = document.getElementById('dash-discount-note');
@@ -4145,9 +4199,8 @@
         document.getElementById('dash-kpi-units').textContent = totalUnits;
         document.getElementById('dash-kpi-skus').textContent = `${ranking.length} productos con movimiento`;
         document.getElementById('dash-kpi-margin').textContent = `${marginPct}%`;
-        document.getElementById('dash-kpi-profit').textContent = (!prorateDiscounts && totalDiscounts > 0)
-          ? `Ganancia neta: ${fmtMoney(netProfit)}`
-          : `Ganancia est.: ${fmtMoney(totalProfit)}`;
+        const retSuffix = dashRetProfitImpact > 0 ? ` (desc. dev. -${fmtMoney(dashRetProfitImpact)})` : '';
+        document.getElementById('dash-kpi-profit').textContent = `Ganancia neta: ${fmtMoney(netProfit)}${retSuffix}`;
 
         const staleProducts = state.products.filter(p => getProductStock(p) > 0 && !soldProductIds.has(p.id));
         document.getElementById('dash-kpi-stale').textContent = staleProducts.length;
@@ -5184,7 +5237,7 @@
           const unitPaid = Number(inp.dataset.retUnit) || 0;
           const orig = (sale.items || [])[idx];
           if (qty > 0 && orig) {
-            returnedItems.push({ productId: orig.productId, variantId: orig.variantId || null, name: orig.name, qty, unitPaid });
+            returnedItems.push({ productId: orig.productId, variantId: orig.variantId || null, name: orig.name, qty, unitPaid, cost: Number(orig.cost) || 0 });
           }
         });
         if (!returnedItems.length) { showToast('Indica al menos 1 unidad a devolver'); return; }
