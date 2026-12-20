@@ -337,7 +337,7 @@
       </div>
 
       <!-- KPIs -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Productos Activos</p>
           <p id="inv-kpi-count" class="text-2xl font-bold text-slate-900 mt-1">0</p>
@@ -349,6 +349,11 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Valorizado al Costo</p>
           <p id="inv-kpi-cost" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Valorizado a Venta</p>
+          <p id="inv-kpi-sale" class="text-2xl font-bold text-emerald-700 mt-1">$0</p>
+          <p id="inv-kpi-profit" class="text-[11px] text-slate-500 mt-0.5">Ganancia pot.: $0</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Alertas Stock Bajo</p>
@@ -3259,12 +3264,18 @@
         }
 
         const totalUnits = state.products.reduce((s, p) => s + getProductStock(p), 0);
-        const totalCostVal = state.products.reduce((s, p) => s + getProductStock(p) * p.cost, 0);
+        const totalCostVal = state.products.reduce((s, p) => s + getProductStock(p) * (Number(p.cost) || 0), 0);
+        const totalSaleVal = state.products.reduce((s, p) => s + getProductStock(p) * (Number(p.price) || 0), 0);
+        const totalPotProfit = totalSaleVal - totalCostVal;
         const lowCount = state.products.filter(p => getProductStock(p) <= p.minStock).length;
 
         document.getElementById('inv-kpi-count').textContent = state.products.length;
         document.getElementById('inv-kpi-units').textContent = totalUnits;
         document.getElementById('inv-kpi-cost').textContent = fmtMoney(totalCostVal);
+        const saleKpiEl = document.getElementById('inv-kpi-sale');
+        if (saleKpiEl) saleKpiEl.textContent = fmtMoney(totalSaleVal);
+        const potProfitEl = document.getElementById('inv-kpi-profit');
+        if (potProfitEl) potProfitEl.textContent = `Ganancia pot.: ${fmtMoney(totalPotProfit)}`;
         document.getElementById('inv-kpi-low').textContent = lowCount;
 
         const filtered = state.products.filter(p => {
