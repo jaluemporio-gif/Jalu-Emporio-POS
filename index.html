@@ -899,7 +899,23 @@
               <input id="ret-reason-other" type="text" placeholder="Ej: Empaque abierto, no le gustó el aroma..."
                 class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+            <div id="ret-defect-wrap" class="space-y-2 bg-rose-50/70 border border-rose-200 rounded-xl p-3">
+              <p class="text-[11px] font-semibold text-rose-800">Este producto pasará a Merma (no vuelve al stock normal).</p>
+              <div>
+                <label for="ret-defect-mode" class="block text-xs font-medium text-rose-900 mb-1">¿Qué hacer con el producto dañado?</label>
+                <select id="ret-defect-mode" class="w-full px-3 py-2 text-xs bg-white border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="loss">Solo pérdida (no cambiar costo del resto)</option>
+                  <option value="prorate">Prorratear costo al stock sano restante</option>
+                  <option value="liquidate">Vender más barato (crear / sumar en Liquidación)</option>
+                </select>
+              </div>
+              <div id="ret-defect-liq-wrap" class="hidden">
+                <label for="ret-defect-liq-price" class="block text-xs font-medium text-amber-900 mb-1">Precio venta más barata ($)</label>
+                <input id="ret-defect-liq-price" type="number" min="0" placeholder="Ej: al costo"
+                  class="w-full px-3 py-1.5 text-xs bg-white border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+            <label id="ret-restock-wrap" class="hidden flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
               <input id="ret-restock" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
               <span>Reingresar productos al stock disponible</span>
             </label>
@@ -4003,7 +4019,7 @@
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.type === 'total' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">
                     ${r.type === 'total' ? 'Total' : 'Parcial'}
                   </span>
-                  ${r.restocked ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Stock reingresado</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">Sin reingreso</span>'}
+                  ${r.mermaMode ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800">Merma: ${r.mermaMode === 'prorate' ? 'Prorrateado' : (r.mermaMode === 'liquidate' ? 'Liquidación' : 'Pérdida')}</span>` : (r.restocked ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Stock reingresado</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">Sin reingreso</span>')}
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">${fmtDate(r.date)} · Motivo: <strong class="text-slate-700">${escapeHtml(r.reason)}</strong></p>
               </div>
@@ -5046,13 +5062,26 @@
       });
       document.getElementById('ret-refund-val')?.addEventListener('input', updateReturnPreviewTotal);
       document.getElementById('ret-search')?.addEventListener('input', renderReturns);
-      document.getElementById('ret-reason')?.addEventListener('change', e => {
-        const isOther = e.target.value === 'Otro';
-        const wrap = document.getElementById('ret-reason-other-wrap');
-        const inp = document.getElementById('ret-reason-other');
-        if (wrap) wrap.classList.toggle('hidden', !isOther);
-        if (inp) inp.required = isOther;
+      function syncReturnReasonUI() {
+        const val = document.getElementById('ret-reason')?.value || '';
+        const isOther = val === 'Otro';
+        const isDefect = val === 'Producto defectuoso o dañado';
+        const otherWrap = document.getElementById('ret-reason-other-wrap');
+        const otherInp = document.getElementById('ret-reason-other');
+        const defectWrap = document.getElementById('ret-defect-wrap');
+        const restockWrap = document.getElementById('ret-restock-wrap');
+        const restockChk = document.getElementById('ret-restock');
+        if (otherWrap) otherWrap.classList.toggle('hidden', !isOther);
+        if (otherInp) otherInp.required = isOther;
+        if (defectWrap) defectWrap.classList.toggle('hidden', !isDefect);
+        if (restockWrap) restockWrap.classList.toggle('hidden', isDefect);
+        if (restockChk) restockChk.checked = !isDefect;
+      }
+      document.getElementById('ret-reason')?.addEventListener('change', syncReturnReasonUI);
+      document.getElementById('ret-defect-mode')?.addEventListener('change', e => {
+        document.getElementById('ret-defect-liq-wrap')?.classList.toggle('hidden', e.target.value !== 'liquidate');
       });
+      syncReturnReasonUI();
       document.getElementById('ret-form')?.addEventListener('submit', e => {
         e.preventDefault();
         const saleId = document.getElementById('ret-sale-select').value;
@@ -5062,8 +5091,11 @@
         const rawReason = document.getElementById('ret-reason').value;
         const otherTxt = (document.getElementById('ret-reason-other')?.value || '').trim();
         if (rawReason === 'Otro' && !otherTxt) { showToast('Escribe el motivo de la devolución'); return; }
+        const isDefect = rawReason === 'Producto defectuoso o dañado';
         const reason = rawReason === 'Otro' ? otherTxt : rawReason;
-        const restocked = document.getElementById('ret-restock').checked;
+        const mermaMode = isDefect ? (document.getElementById('ret-defect-mode')?.value || 'loss') : '';
+        const liqPriceInput = Math.max(0, Number(document.getElementById('ret-defect-liq-price')?.value) || 0);
+        const restocked = isDefect ? false : document.getElementById('ret-restock').checked;
         const note = (document.getElementById('ret-note')?.value || '').trim();
 
         const returnedItems = [];
@@ -5079,7 +5111,55 @@
         if (!returnedItems.length) { showToast('Indica al menos 1 unidad a devolver'); return; }
         const { itemsSub, mode: refundMode, rawVal: refundValue, refundTotal } = calcReturnTotalsFromForm();
 
-        if (restocked) {
+        if (isDefect) {
+          if (!Array.isArray(state.mermas)) state.mermas = [];
+          returnedItems.forEach(ri => {
+            const p = state.products.find(x => String(x.id) === String(ri.productId));
+            let v = (p && ri.variantId && Array.isArray(p.variants))
+              ? p.variants.find(x => String(x.id) === String(ri.variantId))
+              : null;
+            const unitCost = v ? (Number(v.cost) || (p ? Number(p.cost) || 0 : 0)) : (p ? Number(p.cost) || 0 : 0);
+            const curStock = v ? (Number(v.stock) || 0) : (p ? Number(p.stock) || 0 : 0);
+            let newCost = unitCost;
+            if (p && mermaMode === 'prorate' && curStock > 0) {
+              newCost = Math.round(((curStock * unitCost) + (ri.qty * unitCost)) / curStock);
+              if (v) v.cost = newCost;
+              else p.cost = newCost;
+            } else if (p && mermaMode === 'liquidate') {
+              const liqName = `(Liquidación) ${ri.name}`;
+              const liqPrice = liqPriceInput > 0 ? liqPriceInput : Math.max(0, Math.round(unitCost));
+              let liqProd = state.products.find(x => x.name === liqName);
+              if (liqProd) {
+                liqProd.stock = (Number(liqProd.stock) || 0) + ri.qty;
+                liqProd.price = liqPrice;
+              } else {
+                state.products.push({
+                  id: 'p_liq_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                  sku: (p.sku || 'LIQ') + '-LIQ',
+                  name: liqName,
+                  category: p.category || 'General',
+                  cost: unitCost,
+                  price: liqPrice,
+                  stock: ri.qty,
+                  minStock: 0,
+                  showInStore: p.showInStore !== false
+                });
+              }
+            }
+            state.mermas.unshift({
+              id: 'M-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10),
+              date: new Date().toISOString(),
+              productId: ri.productId,
+              productName: ri.name,
+              qty: ri.qty,
+              reason: `Devolución defectuosa (${sale.id})`,
+              mode: mermaMode,
+              lossAmount: mermaMode === 'liquidate' ? 0 : unitCost * ri.qty,
+              prevCost: unitCost,
+              newCost
+            });
+          });
+        } else if (restocked) {
           returnedItems.forEach(ri => {
             const p = state.products.find(x => String(x.id) === String(ri.productId));
             if (!p) return;
@@ -5100,6 +5180,7 @@
           type,
           reason,
           restocked,
+          mermaMode,
           note,
           refundMode,
           refundValue,
@@ -5110,8 +5191,8 @@
         document.getElementById('ret-form').reset();
         if (document.getElementById('ret-refund-mode')) document.getElementById('ret-refund-mode').value = 'pct';
         if (document.getElementById('ret-refund-val')) document.getElementById('ret-refund-val').value = 100;
-        document.getElementById('ret-reason-other-wrap')?.classList.add('hidden');
-        document.getElementById('ret-restock').checked = true;
+        document.getElementById('ret-defect-liq-wrap')?.classList.add('hidden');
+        syncReturnReasonUI();
         saveState();
         renderReturns();
         showToast(`Devolución registrada (${fmtMoney(refundTotal)})`);
