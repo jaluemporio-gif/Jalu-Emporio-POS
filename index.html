@@ -316,6 +316,12 @@
               </div>
             </div>
 
+            <div class="flex items-center justify-between gap-2 pb-1">
+              <label for="pos-sale-date" class="text-[11px] font-medium text-slate-600 whitespace-nowrap">Fecha venta:</label>
+              <input id="pos-sale-date" type="date"
+                class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
             <button id="checkout-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i> Cobrar y Emitir Ticket
             </button>
@@ -3156,9 +3162,15 @@
           }
         });
 
-        function generateUniqueTicketCode() {
+        const saleDateInput = document.getElementById('pos-sale-date');
+        const chosenYmd = (saleDateInput && saleDateInput.value) ? saleDateInput.value : '';
+        const nowLocal = new Date();
+        const todayYmd = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+        const saleDateObj = (chosenYmd && chosenYmd !== todayYmd) ? new Date(chosenYmd + 'T12:00:00') : nowLocal;
+
+        function generateUniqueTicketCode(dObj) {
           const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-          const d = new Date();
+          const d = dObj || new Date();
           const ymd = d.getFullYear().toString() +
             String(d.getMonth() + 1).padStart(2, '0') +
             String(d.getDate()).padStart(2, '0');
@@ -3171,8 +3183,8 @@
           return code;
         }
         const sale = {
-          id: generateUniqueTicketCode(),
-          date: new Date().toISOString(),
+          id: generateUniqueTicketCode(saleDateObj),
+          date: saleDateObj.toISOString(),
           method: paymentMethod,
           discountType,
           discountValue,
@@ -3215,6 +3227,10 @@
         if (document.getElementById('pos-amb-clear-btn')) document.getElementById('pos-amb-clear-btn').classList.add('hidden');
         document.getElementById('pos-discount').value = 0;
         document.getElementById('cash-received').value = '';
+        if (document.getElementById('pos-sale-date')) {
+          const _n = new Date();
+          document.getElementById('pos-sale-date').value = `${_n.getFullYear()}-${String(_n.getMonth() + 1).padStart(2, '0')}-${String(_n.getDate()).padStart(2, '0')}`;
+        }
         saveState();
         renderPOS();
         showReceiptModal(sale);
@@ -3694,6 +3710,7 @@
                 <td class="px-4 py-3 text-center text-xs">${units} un.</td>
                 <td class="px-4 py-3 text-right font-bold text-slate-900">${fmtMoney(s.total)}</td>
                 <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                  <button data-edit-sale-date="${s.id}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-medium">Fecha</button>
                   <button data-view-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">Ver Ticket</button>
                   <button data-void-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium">Anular</button>
                 </td>
@@ -5678,10 +5695,64 @@
         dateFilters.purchases = { preset: 'all', ...computePresetRange('all') };
         renderPurchases();
       });
+      let editingSaleDateId = null;
+      const editDateModal = document.getElementById('edit-sale-date-modal');
+      const editDateInput = document.getElementById('edit-sale-date-input');
+      const editDateTicket = document.getElementById('edit-sale-date-ticket');
+      function closeEditDateModal() {
+        editingSaleDateId = null;
+        editDateModal?.classList.add('hidden');
+      }
+      document.getElementById('edit-sale-date-close')?.addEventListener('click', closeEditDateModal);
+      document.getElementById('edit-sale-date-cancel')?.addEventListener('click', closeEditDateModal);
+      document.getElementById('edit-sale-date-save')?.addEventListener('click', () => {
+        if (!editingSaleDateId) return;
+        const newYmd = editDateInput?.value;
+        if (!newYmd) { showToast('Elige una fecha válida'); return; }
+        const s = state.sales.find(x => x.id === editingSaleDateId);
+        if (!s) { closeEditDateModal(); return; }
+        const origD = new Date(s.date);
+        const hh = Number.isNaN(origD.getTime()) ? '12' : String(origD.getHours()).padStart(2, '0');
+        const mm = Number.isNaN(origD.getTime()) ? '00' : String(origD.getMinutes()).padStart(2, '0');
+        const ss = Number.isNaN(origD.getTime()) ? '00' : String(origD.getSeconds()).padStart(2, '0');
+        s.date = new Date(`${newYmd}T${hh}:${mm}:${ss}`).toISOString();
+        if (Array.isArray(state.fiados)) {
+          const f = state.fiados.find(x => x.saleId === s.id);
+          if (f) f.date = s.date;
+        }
+        state.sales.sort((a, b) => new Date(b.date) - new Date(a.date));
+        saveState();
+        closeEditDateModal();
+        renderReports();
+        if (typeof renderDashboard === 'function') renderDashboard();
+        showToast(`Fecha actualizada para ${s.id}`);
+      });
+
+      (function initPosSaleDate() {
+        const el = document.getElementById('pos-sale-date');
+        if (el && !el.value) {
+          const _n = new Date();
+          el.value = `${_n.getFullYear()}-${String(_n.getMonth() + 1).padStart(2, '0')}-${String(_n.getDate()).padStart(2, '0')}`;
+        }
+      })();
+
       document.getElementById('sales-history-body').addEventListener('click', e => {
+        const editDateBtn = e.target.closest('[data-edit-sale-date]');
         const viewBtn = e.target.closest('[data-view-sale]');
         const voidBtn = e.target.closest('[data-void-sale]');
-        if (viewBtn) {
+        if (editDateBtn) {
+          const s = state.sales.find(x => x.id === editDateBtn.dataset.editSaleDate);
+          if (s && editDateModal && editDateInput) {
+            editingSaleDateId = s.id;
+            const d = new Date(s.date);
+            const ymd = Number.isNaN(d.getTime())
+              ? ''
+              : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            editDateInput.value = ymd;
+            if (editDateTicket) editDateTicket.textContent = s.id;
+            editDateModal.classList.remove('hidden');
+          }
+        } else if (viewBtn) {
           const s = state.sales.find(x => x.id === viewBtn.dataset.viewSale);
           if (s) showReceiptModal(s);
         } else if (voidBtn) {
@@ -6214,5 +6285,28 @@
       });
     }
   </script>
+  <!-- MODAL: EDITAR FECHA DE VENTA -->
+  <div id="edit-sale-date-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xs overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">Editar Fecha de Venta</h3>
+          <p id="edit-sale-date-ticket" class="text-[11px] font-mono text-slate-500"></p>
+        </div>
+        <button id="edit-sale-date-close" type="button" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label for="edit-sale-date-input" class="block text-xs font-medium text-slate-700 mb-1">Nueva fecha</label>
+          <input id="edit-sale-date-input" type="date"
+            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="edit-sale-date-cancel" type="button" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
+          <button id="edit-sale-date-save" type="button" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
