@@ -2728,14 +2728,42 @@
             showToast('Código asignado: ' + code);
             return;
           }
-          const match = state.products.find(p => p.sku.toLowerCase() === code.toLowerCase());
+          if (scannerMode === 'var-sku') {
+            if (scanningVariantIdx !== null && modalVariants[scanningVariantIdx]) {
+              modalVariants[scanningVariantIdx].sku = code;
+              renderModalVariants();
+              showToast(`Código asignado a ${modalVariants[scanningVariantIdx].name || 'variante'}: ${code}`);
+            }
+            scanningVariantIdx = null;
+            return;
+          }
+          const lowerCode = code.toLowerCase();
+          let matchVar = null;
+          let match = state.products.find(p => (p.sku || '').toLowerCase() === lowerCode);
+          if (!match) {
+            for (const p of state.products) {
+              if (Array.isArray(p.variants)) {
+                const fv = p.variants.find(v => (v.sku || '').toLowerCase() === lowerCode);
+                if (fv) {
+                  match = p;
+                  matchVar = fv;
+                  break;
+                }
+              }
+            }
+          }
           if (scannerMode === 'pos') {
             if (match) {
-              if (match.stock <= 0) {
+              if (matchVar) {
+                if ((Number(matchVar.stock) || 0) <= 0) {
+                  showToast(`Sin stock: ${match.name} (${matchVar.name})`);
+                } else {
+                  addToCart(match.id, matchVar.id);
+                }
+              } else if (match.stock <= 0) {
                 showToast('Producto sin stock: ' + match.name);
               } else {
                 addToCart(match.id);
-                showToast('Agregado: ' + match.name);
               }
             } else {
               openConfirm('Código no encontrado', `No existe ningún producto con el código "${code}". ¿Deseas crearlo ahora?`, () => {
@@ -2770,6 +2798,8 @@
         });
       }
 
+      let scanningVariantIdx = null;
+
       async function openScannerModal(mode) {
         scannerMode = mode;
         scannerBusy = false;
@@ -2777,7 +2807,8 @@
           pos: 'Escanear para Vender',
           inv: 'Buscar en Inventario',
           pur: 'Escanear para Compra',
-          sku: 'Leer Código del Producto'
+          sku: 'Leer Código del Producto',
+          'var-sku': 'Leer Código de la Variante'
         };
         document.getElementById('scanner-title').textContent = titles[mode] || 'Escanear Código de Barras';
         document.getElementById('scanner-manual-input').value = '';
@@ -3363,8 +3394,14 @@
             <div class="grid grid-cols-12 gap-1.5 items-center">
               <input data-var-idx="${idx}" data-var-field="name" type="text" placeholder="Versión (Ej: Rojo)" value="${escapeHtml(v.name)}"
                 class="col-span-4 px-2 py-1 bg-white border border-slate-200 rounded-lg" />
-              <input data-var-idx="${idx}" data-var-field="sku" type="text" placeholder="SKU (opc)" value="${escapeHtml(v.sku || '')}"
-                class="col-span-3 px-2 py-1 bg-white border border-slate-200 rounded-lg" />
+              <div class="col-span-3 flex items-center gap-1 min-w-0">
+                <input data-var-idx="${idx}" data-var-field="sku" type="text" placeholder="SKU / código" value="${escapeHtml(v.sku || '')}"
+                  class="w-full min-w-0 px-2 py-1 bg-white border border-slate-200 rounded-lg" />
+                <button type="button" data-var-scan="${idx}" title="Escanear código de barra"
+                  class="shrink-0 p-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+                  <i data-lucide="scan-barcode" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
               <input data-var-idx="${idx}" data-var-field="price" type="number" min="0" placeholder="Precio" value="${v.price}"
                 class="col-span-2 px-2 py-1 bg-white border border-slate-200 rounded-lg text-right" />
               <input data-var-idx="${idx}" data-var-field="stock" type="number" min="0" placeholder="Stock" value="${v.stock}"
@@ -3385,6 +3422,7 @@
             </div>
           </div>
         `).join('');
+        refreshIcons();
       }
 
       let modalImageData = '';
@@ -4934,6 +4972,12 @@
         }
       });
       document.getElementById('prod-variants-list').addEventListener('click', e => {
+        const scanBtn = e.target.closest('[data-var-scan]');
+        if (scanBtn) {
+          scanningVariantIdx = Number(scanBtn.dataset.varScan);
+          openScannerModal('var-sku');
+          return;
+        }
         const del = e.target.closest('[data-var-del]');
         if (del) {
           modalVariants.splice(Number(del.dataset.varDel), 1);
