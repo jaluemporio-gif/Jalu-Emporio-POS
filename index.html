@@ -1059,9 +1059,23 @@
                   class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
-                <label for="amb-reward" class="block text-xs font-medium text-slate-600 mb-1">Premio al completar</label>
-                <input id="amb-reward" type="text" required placeholder="Ej: Cargador, lentes o perfume"
+                <label for="amb-expiry" class="block text-xs font-medium text-slate-600 mb-1">Vencimiento puntos (opc.)</label>
+                <input id="amb-expiry" type="date"
                   class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div class="space-y-2 bg-emerald-50/50 p-3 rounded-xl border border-emerald-100">
+              <div>
+                <label for="amb-reward-product" class="block text-xs font-medium text-emerald-900 mb-1">Premio: elegir producto de tu tienda (opc.)</label>
+                <select id="amb-reward-product"
+                  class="w-full px-3 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="">Premio personalizado (texto libre)</option>
+                </select>
+              </div>
+              <div>
+                <label for="amb-reward" class="block text-xs font-medium text-slate-600 mb-1">Texto del premio al completar</label>
+                <input id="amb-reward" type="text" required placeholder="Ej: Cargador, lentes o perfume"
+                  class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
@@ -1417,37 +1431,31 @@
               class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
-        <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100 space-y-2.5">
-          <p class="text-xs font-semibold text-emerald-900">Precios Mayoristas (hasta 2 tramos)</p>
-          <div class="grid grid-cols-3 gap-2">
+        <div class="bg-purple-50/60 p-3 rounded-xl border border-purple-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-semibold text-purple-900">Promo por Pack (exacto, sin decimales)</p>
+            <span class="text-[10px] font-medium text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">Ej: 3 x $1.000</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label for="prod-ws1-min" class="block text-[11px] font-medium text-slate-600 mb-1">Tramo 1 desde</label>
-              <input id="prod-ws1-min" type="number" min="0" placeholder="Ej: 3"
-                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label for="prod-pack-qty" class="block text-[11px] font-medium text-slate-600 mb-1">Cantidad del pack</label>
+              <input id="prod-pack-qty" type="number" min="0" placeholder="Ej: 3 o 4"
+                class="w-full px-2.5 py-1.5 text-xs bg-white border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
             </div>
             <div>
-              <label for="prod-ws1-max" class="block text-[11px] font-medium text-slate-600 mb-1">Hasta (opc.)</label>
-              <input id="prod-ws1-max" type="number" min="0" placeholder="Ej: 7"
-                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label for="prod-ws1-price" class="block text-[11px] font-medium text-slate-600 mb-1">Precio c/u ($)</label>
-              <input id="prod-ws1-price" type="number" min="0" placeholder="Ej: 4500"
-                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label for="prod-pack-price" class="block text-[11px] font-medium text-slate-600 mb-1">Precio total del pack ($)</label>
+              <input id="prod-pack-price" type="number" min="0" placeholder="Ej: 1000"
+                class="w-full px-2.5 py-1.5 text-xs bg-white border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2">
-              <label for="prod-ws2-min" class="block text-[11px] font-medium text-slate-600 mb-1">Tramo 2 desde (en adelante)</label>
-              <input id="prod-ws2-min" type="number" min="0" placeholder="Ej: 10"
-                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label for="prod-ws2-price" class="block text-[11px] font-medium text-slate-600 mb-1">Precio c/u ($)</label>
-              <input id="prod-ws2-price" type="number" min="0" placeholder="Ej: 3000"
-                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
+          <p id="prod-pack-hint" class="text-[11px] text-purple-700 hidden"></p>
+        </div>
+        <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-semibold text-emerald-900">Precios Mayoristas (tramos)</p>
+            <button type="button" id="prod-add-ws-tier-btn" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800">+ Agregar tramo</button>
           </div>
+          <div id="prod-ws-tiers-list" class="space-y-2"></div>
           <p id="prod-ws-hint" class="text-[11px] text-emerald-700 hidden"></p>
         </div>
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
@@ -1916,7 +1924,7 @@
       }
 
       function getCartTotals() {
-        const subtotal = cart.reduce((s, i) => s + getEffectiveUnitPrice(i).price * i.qty, 0);
+        const subtotal = cart.reduce((s, i) => s + getItemPricing(i).lineTotal, 0);
         const rawVal = Math.max(0, Number(document.getElementById('pos-discount').value) || 0);
         let manualDiscAmt = 0;
         let discPct = 0;
@@ -1944,15 +1952,37 @@
         return { subtotal, manualDiscAmt, ambDiscAmt, ambDiscPct, ambHint, ambMissingMin, ambNormalSubtotal, discAmt, discPct, discountType, discountValue: rawVal, total };
       }
 
+      function extractWholesaleTiers(obj) {
+        if (!obj) return [];
+        if (Array.isArray(obj.wholesaleTiers) && obj.wholesaleTiers.length > 0) {
+          return obj.wholesaleTiers
+            .map(t => ({
+              min: Math.max(0, Number(t.min) || 0),
+              max: Math.max(0, Number(t.max) || 0),
+              price: Math.max(0, Number(t.price) || 0)
+            }))
+            .filter(t => t.min > 0 && t.price > 0)
+            .sort((a, b) => a.min - b.min);
+        }
+        const out = [];
+        const m1 = Number(obj.wholesaleMin) || 0;
+        const x1 = Number(obj.wholesaleMax) || 0;
+        const p1 = Number(obj.wholesalePrice) || 0;
+        const m2 = Number(obj.wholesaleMin2) || 0;
+        const p2 = Number(obj.wholesalePrice2) || 0;
+        if (m1 > 0 && p1 > 0) out.push({ min: m1, max: x1, price: p1 });
+        if (m2 > 0 && p2 > 0) out.push({ min: m2, max: 0, price: p2 });
+        return out.sort((a, b) => a.min - b.min);
+      }
+
       function formatWholesaleSummary(p) {
         const parts = [];
-        const m1 = Number(p.wholesaleMin) || 0;
-        const x1 = Number(p.wholesaleMax) || 0;
-        const p1 = Number(p.wholesalePrice) || 0;
-        const m2 = Number(p.wholesaleMin2) || 0;
-        const p2 = Number(p.wholesalePrice2) || 0;
-        if (m1 > 0 && p1 > 0) parts.push(`${x1 > 0 ? m1 + '-' + x1 : m1 + '+'}: ${fmtMoney(p1)}`);
-        if (m2 > 0 && p2 > 0) parts.push(`${m2}+: ${fmtMoney(p2)}`);
+        const pq = Number(p.packQty) || 0;
+        const pp = Number(p.packPrice) || 0;
+        if (pq > 1 && pp > 0) parts.push(`Promo ${pq}x${fmtMoney(pp)}`);
+        extractWholesaleTiers(p).forEach(t => {
+          parts.push(`${t.max > 0 ? t.min + '-' + t.max : t.min + '+'}: ${fmtMoney(t.price)}`);
+        });
         return parts.join(' · ');
       }
 
@@ -1961,38 +1991,73 @@
         const v = (prod && item.variantId && Array.isArray(prod.variants))
           ? prod.variants.find(x => x.id === item.variantId)
           : null;
-        const src1 = (v && Number(v.wholesalePrice) > 0) ? v : (prod || item);
-        const src2 = (v && Number(v.wholesalePrice2) > 0) ? v : (prod || item);
-        return {
-          m1: Number(src1.wholesaleMin) || 0,
-          x1: Number(src1.wholesaleMax) || 0,
-          p1: Number(src1.wholesalePrice) || 0,
-          m2: Number(src2.wholesaleMin2) || 0,
-          p2: Number(src2.wholesalePrice2) || 0
-        };
+        const vTiers = extractWholesaleTiers(v);
+        const tiers = vTiers.length > 0 ? vTiers : extractWholesaleTiers(prod || item);
+        const packQty = Number((v && Number(v.packQty) > 1) ? v.packQty : ((prod && Number(prod.packQty) > 1) ? prod.packQty : item.packQty)) || 0;
+        const packPrice = Number((v && Number(v.packPrice) > 0) ? v.packPrice : ((prod && Number(prod.packPrice) > 0) ? prod.packPrice : item.packPrice)) || 0;
+        const t1 = tiers[0] || { min: 0, max: 0, price: 0 };
+        const t2 = tiers[1] || { min: 0, max: 0, price: 0 };
+        return { tiers, packQty, packPrice, m1: t1.min, x1: t1.max, p1: t1.price, m2: t2.min, p2: t2.price };
+      }
+
+      function getItemPricing(item) {
+        const { tiers, packQty, packPrice } = getItemWholesaleTiers(item);
+        const basePrice = Number(item.basePrice ?? item.price) || 0;
+        const qty = Math.max(0, Number(item.qty) || 0);
+        const hasPack = packQty > 1 && packPrice > 0;
+        const itemMode = item.tierOverride && item.tierOverride !== 'auto' ? item.tierOverride : wholesaleMode;
+
+        if (itemMode === 'normal') {
+          return { price: basePrice, lineTotal: basePrice * qty, isWholesale: false, isPack: false, basePrice, tierLabel: '', packQty, packPrice, tiers };
+        }
+        if (itemMode === 'pack' && hasPack) {
+          const packs = Math.floor(qty / packQty);
+          const rem = qty % packQty;
+          const lineTotal = packs > 0 ? (packs * packPrice + rem * basePrice) : basePrice * qty;
+          return { price: qty > 0 ? Math.round(lineTotal / qty) : basePrice, lineTotal, isWholesale: packs > 0, isPack: packs > 0, basePrice, tierLabel: `Pack ${packQty}x${fmtMoney(packPrice)}`, packQty, packPrice, tiers };
+        }
+        if (itemMode && itemMode.startsWith('tier')) {
+          const idx = Math.max(0, (Number(itemMode.replace('tier', '')) || 1) - 1);
+          const chosen = tiers[idx] || tiers[0];
+          if (chosen && chosen.price > 0) {
+            return { price: chosen.price, lineTotal: chosen.price * qty, isWholesale: true, isPack: false, basePrice, tierLabel: `May. Tramo ${idx + 1}`, packQty, packPrice, tiers };
+          }
+        }
+        if (hasPack && qty >= packQty) {
+          const packs = Math.floor(qty / packQty);
+          const rem = qty % packQty;
+          const lineTotal = packs * packPrice + rem * basePrice;
+          return {
+            price: qty > 0 ? Math.round(lineTotal / qty) : basePrice,
+            lineTotal,
+            isWholesale: true,
+            isPack: true,
+            basePrice,
+            tierLabel: `${packs > 1 ? packs + '×' : ''}Pack ${packQty}x${fmtMoney(packPrice)}`,
+            packQty,
+            packPrice,
+            tiers
+          };
+        }
+        const matched = [...tiers].reverse().find(t => qty >= t.min && (t.max <= 0 || qty <= t.max));
+        if (matched) {
+          return {
+            price: matched.price,
+            lineTotal: matched.price * qty,
+            isWholesale: true,
+            isPack: false,
+            basePrice,
+            tierLabel: matched.max > 0 ? `May. ${matched.min}-${matched.max}` : `May. ${matched.min}+`,
+            packQty,
+            packPrice,
+            tiers
+          };
+        }
+        return { price: basePrice, lineTotal: basePrice * qty, isWholesale: false, isPack: false, basePrice, tierLabel: '', packQty, packPrice, tiers };
       }
 
       function getEffectiveUnitPrice(item) {
-        const { m1, x1, p1, m2, p2 } = getItemWholesaleTiers(item);
-        const basePrice = Number(item.basePrice ?? item.price) || 0;
-
-        const itemMode = item.tierOverride && item.tierOverride !== 'auto' ? item.tierOverride : wholesaleMode;
-        if (itemMode === 'normal') {
-          return { price: basePrice, isWholesale: false, basePrice, tierLabel: '' };
-        }
-        if (itemMode === 'tier1') {
-          if (p1 > 0) return { price: p1, isWholesale: true, basePrice, tierLabel: 'May. Tramo 1' };
-        } else if (itemMode === 'tier2') {
-          if (p2 > 0) return { price: p2, isWholesale: true, basePrice, tierLabel: 'May. Tramo 2' };
-          if (p1 > 0) return { price: p1, isWholesale: true, basePrice, tierLabel: 'May. Tramo 1' };
-        }
-        if (m2 > 0 && p2 > 0 && item.qty >= m2) {
-          return { price: p2, isWholesale: true, basePrice, tierLabel: `May. ${m2}+` };
-        }
-        if (m1 > 0 && p1 > 0 && item.qty >= m1 && (x1 <= 0 || item.qty <= x1)) {
-          return { price: p1, isWholesale: true, basePrice, tierLabel: x1 > 0 ? `May. ${m1}-${x1}` : `May. ${m1}+` };
-        }
-        return { price: basePrice, isWholesale: false, basePrice, tierLabel: '' };
+        return getItemPricing(item);
       }
 
       function getProductStock(p) {
@@ -2140,6 +2205,8 @@
             goal: Math.max(1, Number(a.goal) || 15),
             rewardsClaimed: Math.max(0, Number(a.rewardsClaimed) || 0),
             rewardText: a.rewardText || '1 producto gratis',
+            rewardProductId: a.rewardProductId || '',
+            pointsExpiryDate: a.pointsExpiryDate || '',
             loginHash: a.email ? await hashPair(a.email, a.code) : ''
           })));
           await fbDb.collection('catalog').doc(currentUser.uid).set({
@@ -3018,20 +3085,26 @@
         } else {
           list.innerHTML = cart.map(item => {
             const key = getCartKey(item.productId, item.variantId);
-            const { p1, p2 } = getItemWholesaleTiers(item);
-            const hasTiers = p1 > 0 || p2 > 0;
+            const eff = getItemPricing(item);
+            const hasPack = eff.packQty > 1 && eff.packPrice > 0;
+            const hasTiers = eff.tiers.length > 0 || hasPack;
             const curTier = item.tierOverride || 'auto';
-            const eff = getEffectiveUnitPrice(item);
             item.price = eff.price;
+            item.lineTotal = eff.lineTotal;
+            const badgeCls = eff.isPack ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700';
+            const remToPack = hasPack ? (eff.packQty - (item.qty % eff.packQty)) : 0;
             return `
             <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
                     <p class="text-sm font-medium text-slate-900 truncate">${escapeHtml(item.name)}</p>
-                    ${eff.isWholesale ? `<span class="px-1.5 py-0.5 rounded-sm bg-emerald-100 text-emerald-700 text-[10px] font-semibold shrink-0">${eff.tierLabel}</span>` : ''}
+                    ${eff.isWholesale ? `<span class="px-1.5 py-0.5 rounded-sm ${badgeCls} text-[10px] font-semibold shrink-0">${eff.tierLabel}</span>` : ''}
                   </div>
-                  <p class="text-xs text-slate-500">${fmtMoney(eff.price)} c/u${eff.isWholesale && eff.basePrice > eff.price ? ` <span class="line-through text-slate-400">${fmtMoney(eff.basePrice)}</span>` : ''}</p>
+                  <p class="text-xs text-slate-500">
+                    ${eff.isPack ? `<strong class="text-purple-800">${fmtMoney(eff.lineTotal)}</strong> total (${item.qty} un.)` : `${fmtMoney(eff.price)} c/u · ${fmtMoney(eff.lineTotal)}`}
+                    ${eff.isWholesale && (eff.basePrice * item.qty) > eff.lineTotal ? ` <span class="line-through text-slate-400">${fmtMoney(eff.basePrice * item.qty)}</span>` : ''}
+                  </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button data-cart-dec="${key}" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold text-sm">-</button>
@@ -3042,14 +3115,20 @@
                   </button>
                 </div>
               </div>
+              ${hasPack && remToPack > 0 && curTier !== 'normal' ? `
+                <button type="button" data-cart-pack-add="${key}" data-pack-add-qty="${remToPack}"
+                  class="w-full py-1 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-[11px] font-semibold transition">
+                  + ${remToPack} un. para Promo ${eff.packQty} x ${fmtMoney(eff.packPrice)}
+                </button>
+              ` : ''}
               ${hasTiers ? `
                 <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 text-[11px]">
                   <span class="text-slate-500">Tarifa del producto:</span>
                   <select data-cart-tier="${key}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500">
                     <option value="auto" ${curTier === 'auto' ? 'selected' : ''}>Auto (por cantidad)</option>
                     <option value="normal" ${curTier === 'normal' ? 'selected' : ''}>Normal (${fmtMoney(eff.basePrice)})</option>
-                    ${p1 > 0 ? `<option value="tier1" ${curTier === 'tier1' ? 'selected' : ''}>Tramo 1 (${fmtMoney(p1)})</option>` : ''}
-                    ${p2 > 0 ? `<option value="tier2" ${curTier === 'tier2' ? 'selected' : ''}>Tramo 2 (${fmtMoney(p2)})</option>` : ''}
+                    ${hasPack ? `<option value="pack" ${curTier === 'pack' ? 'selected' : ''}>Pack ${eff.packQty} x ${fmtMoney(eff.packPrice)}</option>` : ''}
+                    ${eff.tiers.map((t, ti) => `<option value="tier${ti + 1}" ${curTier === 'tier' + (ti + 1) ? 'selected' : ''}>Tramo ${ti + 1} (${t.max > 0 ? t.min + '-' + t.max : t.min + '+'}: ${fmtMoney(t.price)})</option>`).join('')}
                   </select>
                 </div>
               ` : ''}
@@ -3147,7 +3226,9 @@
       function completeCheckout() {
         if (cart.length === 0) return;
         cart.forEach(item => {
-          item.price = getEffectiveUnitPrice(item).price;
+          const eff = getItemPricing(item);
+          item.price = eff.price;
+          item.lineTotal = eff.lineTotal;
         });
         const { subtotal, discAmt, discPct, discountValue, total } = getCartTotals();
         const totalCost = cart.reduce((s, i) => s + i.cost * i.qty, 0);
@@ -3275,7 +3356,7 @@
         document.getElementById('rec-items').innerHTML = sale.items.map(i => `
           <div class="flex justify-between">
             <span>${i.qty}x ${escapeHtml(i.name)}</span>
-            <span class="font-medium">${fmtMoney(i.price * i.qty)}</span>
+            <span class="font-medium">${fmtMoney(i.lineTotal != null ? i.lineTotal : i.price * i.qty)}</span>
           </div>
         `).join('');
         document.getElementById('rec-totals').innerHTML = `
@@ -3483,6 +3564,50 @@
         });
       }
 
+      let modalWholesaleTiers = [{ min: '', max: '', price: '' }];
+
+      function renderModalWholesaleTiers() {
+        const list = document.getElementById('prod-ws-tiers-list');
+        if (!list) return;
+        list.innerHTML = modalWholesaleTiers.map((t, idx) => `
+          <div class="grid grid-cols-12 gap-1.5 items-end">
+            <div class="col-span-3">
+              ${idx === 0 ? '<label class="block text-[10px] font-medium text-slate-600 mb-0.5">Desde</label>' : ''}
+              <input data-ws-idx="${idx}" data-ws-field="min" type="number" min="0" placeholder="Ej: 3" value="${t.min || ''}"
+                class="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="col-span-3">
+              ${idx === 0 ? '<label class="block text-[10px] font-medium text-slate-600 mb-0.5">Hasta (opc.)</label>' : ''}
+              <input data-ws-idx="${idx}" data-ws-field="max" type="number" min="0" placeholder="Sin tope" value="${t.max || ''}"
+                class="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="col-span-5">
+              ${idx === 0 ? '<label class="block text-[10px] font-medium text-slate-600 mb-0.5">Precio c/u ($)</label>' : ''}
+              <input data-ws-idx="${idx}" data-ws-field="price" type="number" min="0" placeholder="Ej: 4500" value="${t.price || ''}"
+                class="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="col-span-1 flex justify-center pb-1">
+              ${modalWholesaleTiers.length > 1 ? `<button type="button" data-ws-del="${idx}" class="text-rose-500 hover:text-rose-700 font-bold text-sm leading-none" title="Quitar tramo">×</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function updatePackHint() {
+        const hint = document.getElementById('prod-pack-hint');
+        if (!hint) return;
+        const unit = Number(document.getElementById('prod-price')?.value) || 0;
+        const pq = Number(document.getElementById('prod-pack-qty')?.value) || 0;
+        const pp = Number(document.getElementById('prod-pack-price')?.value) || 0;
+        if (pq > 1 && pp > 0) {
+          const ex2 = unit > 0 ? `${pq + 1} un. = ${fmtMoney(pp + unit)} · ` : '';
+          hint.textContent = `Exacto: ${pq} un. = ${fmtMoney(pp)} · ${ex2}${pq * 2} un. = ${fmtMoney(pp * 2)}`;
+          hint.classList.remove('hidden');
+        } else {
+          hint.classList.add('hidden');
+        }
+      }
+
       function openProductModal(prod = null) {
         document.getElementById('prod-modal-title').textContent = prod ? 'Editar Producto' : 'Nuevo Producto';
         document.getElementById('prod-id').value = prod ? prod.id : '';
@@ -3491,11 +3616,12 @@
         document.getElementById('prod-name').value = prod ? prod.name : '';
         document.getElementById('prod-cost').value = prod ? prod.cost : '';
         document.getElementById('prod-price').value = prod ? prod.price : '';
-        document.getElementById('prod-ws1-min').value = prod && prod.wholesaleMin ? prod.wholesaleMin : '';
-        document.getElementById('prod-ws1-max').value = prod && prod.wholesaleMax ? prod.wholesaleMax : '';
-        document.getElementById('prod-ws1-price').value = prod && prod.wholesalePrice ? prod.wholesalePrice : '';
-        document.getElementById('prod-ws2-min').value = prod && prod.wholesaleMin2 ? prod.wholesaleMin2 : '';
-        document.getElementById('prod-ws2-price').value = prod && prod.wholesalePrice2 ? prod.wholesalePrice2 : '';
+        document.getElementById('prod-pack-qty').value = prod && prod.packQty ? prod.packQty : '';
+        document.getElementById('prod-pack-price').value = prod && prod.packPrice ? prod.packPrice : '';
+        const loadedTiers = prod ? extractWholesaleTiers(prod) : [];
+        modalWholesaleTiers = loadedTiers.length > 0 ? loadedTiers.map(t => ({ ...t })) : [{ min: '', max: '', price: '' }];
+        renderModalWholesaleTiers();
+        updatePackHint();
         updateWholesaleHint();
         document.getElementById('prod-stock').value = prod ? getProductStock(prod) : 0;
         document.getElementById('prod-min').value = prod ? prod.minStock : 5;
@@ -3675,7 +3801,7 @@
         periodSales.forEach(s => s.items.forEach(i => {
           if (!prodTotals[i.name]) prodTotals[i.name] = { qty: 0, rev: 0 };
           prodTotals[i.name].qty += i.qty;
-          prodTotals[i.name].rev += i.price * i.qty;
+          prodTotals[i.name].rev += (i.lineTotal != null ? i.lineTotal : i.price * i.qty);
         }));
         const top = Object.entries(prodTotals).sort((a, b) => b[1].rev - a[1].rev).slice(0, 5);
         const topEl = document.getElementById('top-products-list');
@@ -3802,8 +3928,17 @@
         if (prodWrap && scopeSel) {
           prodWrap.classList.toggle('hidden', scopeSel.value !== '__PRODUCT__');
         }
+        const rewardProdSel = document.getElementById('amb-reward-product');
+        if (rewardProdSel) {
+          const curRp = rewardProdSel.value || '';
+          const sortedProds = [...(state.products || [])].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'es'));
+          rewardProdSel.innerHTML = '<option value="">Premio personalizado (texto libre)</option>' +
+            sortedProds.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (stock: ${getProductStock(p)})</option>`).join('');
+          if (curRp && sortedProds.some(p => String(p.id) === String(curRp))) rewardProdSel.value = curRp;
+        }
         const list = state.ambassadors || [];
-        document.getElementById('amb-count-label').textContent = `${list.length} embajadores`;
+        const totalClaimedAll = list.reduce((s, x) => s + (Math.max(0, Number(x.rewardsClaimed) || 0)), 0);
+        document.getElementById('amb-count-label').textContent = `${list.length} embajadores · ${totalClaimedAll} canjeados`;
         const el = document.getElementById('amb-list');
         if (!list.length) {
           el.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Aún no has creado códigos de embajadores.</p>';
@@ -3822,6 +3957,22 @@
           const ptsSummaryHtml = a.pointsMode === 'amount_tiers'
             ? `<p class="text-[11px] text-blue-700 bg-blue-50/70 border border-blue-100 rounded-lg px-2 py-1 mt-1">${escapeHtml(formatAmbPointsTiers(a.pointsTiers))}</p>`
             : '';
+          const claimedCount = Math.max(0, Number(a.rewardsClaimed) || 0);
+          let expiryBadgeHtml = '';
+          let isExpired = false;
+          if (a.pointsExpiryDate) {
+            const expD = new Date(a.pointsExpiryDate + 'T23:59:59');
+            const daysLeft = Math.ceil((expD.getTime() - Date.now()) / 86400000);
+            const expFmt = a.pointsExpiryDate.split('-').reverse().join('/');
+            if (daysLeft < 0) {
+              isExpired = true;
+              expiryBadgeHtml = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">Puntos vencidos (${expFmt})</span>`;
+            } else if (daysLeft <= 14) {
+              expiryBadgeHtml = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Vence ${expFmt} (${daysLeft}d)</span>`;
+            } else {
+              expiryBadgeHtml = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Vence: ${expFmt}</span>`;
+            }
+          }
           return `
             <div class="p-3.5 rounded-xl border ${a.active === false ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200'} space-y-2.5">
               <div class="flex flex-wrap items-start justify-between gap-2">
@@ -3831,6 +3982,8 @@
                     <span class="font-semibold text-slate-900 text-sm">${escapeHtml(a.name)}</span>
                     <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${discLabel}</span>
                     <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">${ptsModeLabel}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full ${claimedCount > 0 ? 'bg-amber-100 text-amber-800 font-semibold' : 'bg-slate-100 text-slate-500'}">🏆 ${claimedCount} ${claimedCount === 1 ? 'canje' : 'canjes'}</span>
+                    ${expiryBadgeHtml}
                   </div>
                   <p class="text-xs text-slate-500 mt-1">
                     <span class="font-semibold text-emerald-700">${(() => {
@@ -3854,8 +4007,9 @@
               </div>
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-medium ${ready ? 'text-emerald-700' : 'text-slate-600'}">Progreso: <strong>${count} / ${goal}</strong> puntos ${a.rewardsClaimed ? `· (${a.rewardsClaimed} canjeados)` : ''}</span>
+                  <span class="font-medium ${ready ? 'text-emerald-700' : 'text-slate-600'}">Progreso: <strong>${count} / ${goal}</strong> puntos</span>
                   <div class="flex items-center gap-1">
+                    ${isExpired && count > 0 ? `<button data-amb-reset-exp="${a.id}" type="button" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">Reiniciar vencidos</button>` : ''}
                     <button data-amb-dec="${a.id}" type="button" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold">-</button>
                     <button data-amb-inc="${a.id}" type="button" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold">+</button>
                     ${ready ? `<button data-amb-claim="${a.id}" type="button" class="ml-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Entregar Premio</button>` : ''}
@@ -4204,7 +4358,7 @@
           const discountFactor = (prorateDiscounts && saleSubtotal > 0) ? (s.total / saleSubtotal) : 1;
           s.items.forEach(i => {
             soldProductIds.add(i.productId);
-            const rev = prorateDiscounts ? Math.round((i.price * i.qty) * discountFactor) : Math.round(i.price * i.qty);
+            const _itemSub = (i.lineTotal != null ? Number(i.lineTotal) : i.price * i.qty); const rev = prorateDiscounts ? Math.round(_itemSub * discountFactor) : Math.round(_itemSub);
             const cost = (i.cost || 0) * i.qty;
             const profit = rev - cost;
             totalUnits += i.qty;
@@ -4754,6 +4908,17 @@
 
       document.getElementById('cart-items-list').addEventListener('click', e => {
         const dec = e.target.closest('[data-cart-dec]');
+        const packAdd = e.target.closest('[data-cart-pack-add]');
+        if (packAdd) {
+          const item = cart.find(i => getCartKey(i.productId, i.variantId) === packAdd.dataset.cartPackAdd);
+          const addQty = Math.max(1, Number(packAdd.dataset.packAddQty) || 1);
+          if (item) {
+            item.qty += addQty;
+            item.tierOverride = 'auto';
+            renderCart();
+          }
+          return;
+        }
         const inc = e.target.closest('[data-cart-inc]');
         const del = e.target.closest('[data-cart-del]');
         if (dec) {
@@ -4772,24 +4937,38 @@
         }
       });
       function updateWholesaleHint() {
-        const m1 = Number(document.getElementById('prod-ws1-min').value) || 0;
-        const x1 = Number(document.getElementById('prod-ws1-max').value) || 0;
-        const p1 = Number(document.getElementById('prod-ws1-price').value) || 0;
-        const m2 = Number(document.getElementById('prod-ws2-min').value) || 0;
-        const p2 = Number(document.getElementById('prod-ws2-price').value) || 0;
-        const parts = [];
-        if (m1 > 0 && p1 > 0) parts.push(`Tramo 1 (${x1 > 0 ? m1 + '-' + x1 : m1 + '+'}): ${fmtMoney(p1)} c/u`);
-        if (m2 > 0 && p2 > 0) parts.push(`Tramo 2 (${m2}+): ${fmtMoney(p2)} c/u · ${m2} un. = ${fmtMoney(m2 * p2)}`);
         const hint = document.getElementById('prod-ws-hint');
-        if (parts.length) {
-          hint.textContent = parts.join(' | ');
+        if (!hint) return;
+        const valid = modalWholesaleTiers.filter(t => Number(t.min) > 0 && Number(t.price) > 0);
+        if (valid.length > 0) {
+          const sorted = [...valid].sort((a, b) => Number(a.min) - Number(b.min));
+          hint.textContent = 'Tramos: ' + sorted.map(t => `${Number(t.max) > 0 ? t.min + '-' + t.max : t.min + '+'}: ${fmtMoney(Number(t.price))}`).join(' · ');
           hint.classList.remove('hidden');
         } else {
           hint.classList.add('hidden');
         }
       }
-      ['prod-ws1-min', 'prod-ws1-max', 'prod-ws1-price', 'prod-ws2-min', 'prod-ws2-price'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateWholesaleHint);
+      ['prod-pack-qty', 'prod-pack-price', 'prod-price'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', updatePackHint);
+      });
+      document.getElementById('prod-add-ws-tier-btn')?.addEventListener('click', () => {
+        modalWholesaleTiers.push({ min: '', max: '', price: '' });
+        renderModalWholesaleTiers();
+      });
+      document.getElementById('prod-ws-tiers-list')?.addEventListener('input', e => {
+        const idx = e.target.dataset.wsIdx;
+        const field = e.target.dataset.wsField;
+        if (idx === undefined || !field || !modalWholesaleTiers[Number(idx)]) return;
+        modalWholesaleTiers[Number(idx)][field] = e.target.value;
+        updateWholesaleHint();
+      });
+      document.getElementById('prod-ws-tiers-list')?.addEventListener('click', e => {
+        const del = e.target.closest('[data-ws-del]');
+        if (del && modalWholesaleTiers.length > 1) {
+          modalWholesaleTiers.splice(Number(del.dataset.wsDel), 1);
+          renderModalWholesaleTiers();
+          updateWholesaleHint();
+        }
       });
       document.getElementById('pos-wholesale-mode').addEventListener('change', e => {
         wholesaleMode = e.target.value;
@@ -5016,11 +5195,19 @@
           image: modalImageData || '',
           webDescription: (document.getElementById('prod-web-desc')?.value || '').trim(),
           showInStore: document.getElementById('prod-show-store').checked,
-          wholesaleMin: Math.max(0, Number(document.getElementById('prod-ws1-min').value) || 0),
-          wholesaleMax: Math.max(0, Number(document.getElementById('prod-ws1-max').value) || 0),
-          wholesalePrice: Math.max(0, Number(document.getElementById('prod-ws1-price').value) || 0),
-          wholesaleMin2: Math.max(0, Number(document.getElementById('prod-ws2-min').value) || 0),
-          wholesalePrice2: Math.max(0, Number(document.getElementById('prod-ws2-price').value) || 0),
+          packQty: Math.max(0, Number(document.getElementById('prod-pack-qty')?.value) || 0),
+          packPrice: Math.max(0, Number(document.getElementById('prod-pack-price')?.value) || 0),
+          wholesaleTiers: (() => {
+            return modalWholesaleTiers
+              .map(t => ({ min: Math.max(0, Number(t.min) || 0), max: Math.max(0, Number(t.max) || 0), price: Math.max(0, Number(t.price) || 0) }))
+              .filter(t => t.min > 0 && t.price > 0)
+              .sort((a, b) => a.min - b.min);
+          })(),
+          wholesaleMin: (() => { const s = modalWholesaleTiers.filter(t => Number(t.min) > 0 && Number(t.price) > 0).sort((a,b) => Number(a.min)-Number(b.min)); return s[0] ? Math.max(0, Number(s[0].min)||0) : 0; })(),
+          wholesaleMax: (() => { const s = modalWholesaleTiers.filter(t => Number(t.min) > 0 && Number(t.price) > 0).sort((a,b) => Number(a.min)-Number(b.min)); return s[0] ? Math.max(0, Number(s[0].max)||0) : 0; })(),
+          wholesalePrice: (() => { const s = modalWholesaleTiers.filter(t => Number(t.min) > 0 && Number(t.price) > 0).sort((a,b) => Number(a.min)-Number(b.min)); return s[0] ? Math.max(0, Number(s[0].price)||0) : 0; })(),
+          wholesaleMin2: (() => { const s = modalWholesaleTiers.filter(t => Number(t.min) > 0 && Number(t.price) > 0).sort((a,b) => Number(a.min)-Number(b.min)); return s[1] ? Math.max(0, Number(s[1].min)||0) : 0; })(),
+          wholesalePrice2: (() => { const s = modalWholesaleTiers.filter(t => Number(t.min) > 0 && Number(t.price) > 0).sort((a,b) => Number(a.min)-Number(b.min)); return s[1] ? Math.max(0, Number(s[1].price)||0) : 0; })(),
           variants: cleanVariants
         };
         if (id) {
@@ -5529,7 +5716,9 @@
           return;
         }
         const goal = Math.max(1, Number(document.getElementById('amb-goal').value) || 15);
+        const rewardProductId = document.getElementById('amb-reward-product')?.value || '';
         const rewardText = document.getElementById('amb-reward').value.trim() || '1 producto gratis';
+        const pointsExpiryDate = document.getElementById('amb-expiry')?.value || '';
         if (!name || !code) return;
         if (!Array.isArray(state.ambassadors)) state.ambassadors = [];
         if (state.ambassadors.some(a => a.code === code)) {
@@ -5554,6 +5743,9 @@
           salesCount: 0,
           rewardsClaimed: 0,
           rewardText,
+          rewardProductId,
+          pointsExpiryDate,
+          rewardHistory: [],
           active: true
         });
         selectedAmbProductIds.clear();
@@ -5574,9 +5766,17 @@
         showToast(`Código ${code} creado`);
       });
 
+      document.getElementById('amb-reward-product')?.addEventListener('change', e => {
+        const pid = e.target.value;
+        if (!pid) return;
+        const p = (state.products || []).find(x => String(x.id) === String(pid));
+        if (p) document.getElementById('amb-reward').value = `1x ${p.name}`;
+      });
+
       document.getElementById('amb-list').addEventListener('click', e => {
         const inc = e.target.closest('[data-amb-inc]');
         const dec = e.target.closest('[data-amb-dec]');
+        const resetExp = e.target.closest('[data-amb-reset-exp]');
         const claim = e.target.closest('[data-amb-claim]');
         const tog = e.target.closest('[data-amb-toggle]');
         const del = e.target.closest('[data-amb-del]');
@@ -5587,15 +5787,54 @@
         } else if (dec) {
           const a = list.find(x => x.id === dec.dataset.ambDec);
           if (a) { a.salesCount = Math.max(0, (a.salesCount || 0) - 1); saveState(); renderAmbassadors(); }
+        } else if (resetExp) {
+          const a = list.find(x => x.id === resetExp.dataset.ambResetExp);
+          if (a) {
+            openConfirm('Reiniciar puntos vencidos', `¿Dejar en 0 los puntos de ${a.name}?`, () => {
+              a.salesCount = 0;
+              a.pointsExpiryDate = '';
+              saveState();
+              renderAmbassadors();
+              showToast(`Puntos reiniciados para ${a.name}`);
+            });
+          }
         } else if (claim) {
           const a = list.find(x => x.id === claim.dataset.ambClaim);
           if (a) {
             const goal = Math.max(1, Number(a.goal) || 7);
-            a.salesCount = Math.max(0, (a.salesCount || 0) - goal);
-            a.rewardsClaimed = (a.rewardsClaimed || 0) + 1;
-            saveState();
-            renderAmbassadors();
-            showToast(`Premio entregado a ${a.name} (${a.rewardText})`);
+            const finalizeClaim = (deductStock) => {
+              if (deductStock && a.rewardProductId) {
+                const prod = (state.products || []).find(p => String(p.id) === String(a.rewardProductId));
+                if (prod) {
+                  if (Array.isArray(prod.variants) && prod.variants.length > 0) {
+                    const vWithStock = prod.variants.find(v => (Number(v.stock) || 0) > 0);
+                    if (vWithStock) vWithStock.stock = Math.max(0, (Number(vWithStock.stock) || 0) - 1);
+                    prod.stock = getProductStock(prod);
+                  } else {
+                    prod.stock = Math.max(0, (Number(prod.stock) || 0) - 1);
+                  }
+                }
+              }
+              a.salesCount = Math.max(0, (a.salesCount || 0) - goal);
+              a.rewardsClaimed = (a.rewardsClaimed || 0) + 1;
+              if (!Array.isArray(a.rewardHistory)) a.rewardHistory = [];
+              a.rewardHistory.unshift({ date: new Date().toISOString(), rewardText: a.rewardText || 'Premio', productId: a.rewardProductId || '' });
+              saveState();
+              renderAmbassadors();
+              renderInventory();
+              showToast(`Premio entregado a ${a.name} (${a.rewardText})`);
+            };
+            if (a.rewardProductId) {
+              const prod = (state.products || []).find(p => String(p.id) === String(a.rewardProductId));
+              const stk = prod ? getProductStock(prod) : 0;
+              if (prod && stk > 0) {
+                openConfirm('Entregar premio de tienda', `Se entregará "${prod.name}" a ${a.name} y se descontará 1 unidad del stock actual (${stk} → ${stk - 1}). ¿Confirmar?`, () => finalizeClaim(true));
+              } else {
+                openConfirm('Sin stock del premio', `"${a.rewardText}" no tiene stock disponible. ¿Registrar el canje igual sin descontar stock?`, () => finalizeClaim(false));
+              }
+            } else {
+              finalizeClaim(false);
+            }
           }
         } else if (tog) {
           const a = list.find(x => x.id === tog.dataset.ambToggle);
