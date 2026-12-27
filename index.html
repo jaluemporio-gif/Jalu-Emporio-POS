@@ -2207,6 +2207,7 @@
             rewardText: a.rewardText || '1 producto gratis',
             rewardProductId: a.rewardProductId || '',
             pointsExpiryDate: a.pointsExpiryDate || '',
+            rewardHistory: Array.isArray(a.rewardHistory) ? a.rewardHistory.slice(0, 20).map(h => ({ date: h.date || '', rewardText: h.rewardText || 'Premio' })) : [],
             loginHash: a.email ? await hashPair(a.email, a.code) : ''
           })));
           await fbDb.collection('catalog').doc(currentUser.uid).set({
