@@ -3109,7 +3109,8 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button data-cart-dec="${key}" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold text-sm">-</button>
-                  <span class="w-6 text-center text-sm font-semibold">${item.qty}</span>
+                  <input data-cart-qty="${key}" type="number" min="0" inputmode="numeric" value="${item.qty}" aria-label="Cantidad"
+                    class="w-12 h-7 px-1 text-center text-sm font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                   <button data-cart-inc="${key}" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold text-sm">+</button>
                   <button data-cart-del="${key}" class="ml-1 text-slate-400 hover:text-rose-600 p-1" aria-label="Quitar">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -4898,6 +4899,32 @@
       });
 
       document.getElementById('cart-items-list').addEventListener('change', e => {
+        const qtyInp = e.target.closest('[data-cart-qty]');
+        if (qtyInp) {
+          const key = qtyInp.dataset.cartQty;
+          const item = cart.find(c => getCartKey(c.productId, c.variantId) === key);
+          if (!item) return;
+          const raw = Math.floor(Number(qtyInp.value));
+          if (!Number.isFinite(raw) || raw <= 0) {
+            cart = cart.filter(c => getCartKey(c.productId, c.variantId) !== key);
+            renderCart();
+            return;
+          }
+          const prod = state.products.find(p => String(p.id) === String(item.productId));
+          const maxStock = prod
+            ? (item.variantId && Array.isArray(prod.variants)
+                ? Number((prod.variants.find(v => String(v.id) === String(item.variantId)) || {}).stock) || 0
+                : getProductStock(prod))
+            : raw;
+          if (maxStock > 0 && raw > maxStock) {
+            item.qty = maxStock;
+            showToast(`Stock máximo disponible: ${maxStock} un.`);
+          } else {
+            item.qty = raw;
+          }
+          renderCart();
+          return;
+        }
         const sel = e.target.closest('[data-cart-tier]');
         if (!sel) return;
         const item = cart.find(c => getCartKey(c.productId, c.variantId) === sel.dataset.cartTier);
