@@ -3537,6 +3537,26 @@
         }).join('');
       }
 
+      function syncParentCostPriceLock() {
+        const costInp = document.getElementById('prod-cost');
+        const priceInp = document.getElementById('prod-price');
+        if (!costInp || !priceInp) return;
+        const hasVarCost = modalVariants.some(v => Number(v.cost) > 0);
+        const hasVarPrice = modalVariants.some(v => Number(v.price) > 0);
+
+        costInp.readOnly = hasVarCost;
+        costInp.required = !hasVarCost;
+        costInp.classList.toggle('bg-slate-200', hasVarCost);
+        costInp.classList.toggle('text-slate-500', hasVarCost);
+        costInp.title = hasVarCost ? 'Bloqueado: se usa el costo de cada variante' : '';
+
+        priceInp.readOnly = hasVarPrice;
+        priceInp.required = !hasVarPrice;
+        priceInp.classList.toggle('bg-slate-200', hasVarPrice);
+        priceInp.classList.toggle('text-slate-500', hasVarPrice);
+        priceInp.title = hasVarPrice ? 'Bloqueado: se usa el precio de cada variante' : '';
+      }
+
       function renderModalVariants() {
         const list = document.getElementById('prod-variants-list');
         const stockInput = document.getElementById('prod-stock');
@@ -3544,11 +3564,13 @@
           list.innerHTML = '<p class="text-[11px] text-slate-400">Sin versiones. Úsalo si el producto viene en distintos colores, tallas o formatos.</p>';
           stockInput.readOnly = false;
           stockInput.classList.remove('bg-slate-200');
+          syncParentCostPriceLock();
           return;
         }
         stockInput.readOnly = true;
         stockInput.classList.add('bg-slate-200');
         stockInput.value = modalVariants.reduce((s, v) => s + (Number(v.stock) || 0), 0);
+        syncParentCostPriceLock();
         list.innerHTML = modalVariants.map((v, idx) => `
           <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs space-y-2">
             <div class="grid grid-cols-12 gap-1.5 items-center">
@@ -5331,6 +5353,8 @@
         v[field] = numFields.includes(field) ? (Number(e.target.value) || 0) : e.target.value;
         if (field === 'stock') {
           document.getElementById('prod-stock').value = modalVariants.reduce((s, x) => s + (Number(x.stock) || 0), 0);
+        } else if (field === 'cost' || field === 'price') {
+          syncParentCostPriceLock();
         }
       });
       document.getElementById('prod-variants-list').addEventListener('click', e => {
