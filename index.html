@@ -1417,7 +1417,7 @@
               class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="__NEW__">+ Nueva categoría...</option>
             </select>
-            <input id="prod-cat" type="text" required placeholder="Escribe nueva categoría" list="existing-categories-list"
+            <input id="prod-cat" type="text" placeholder="Escribe nueva categoría" list="existing-categories-list"
               class="hidden mt-1.5 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <datalist id="existing-categories-list"></datalist>
           </div>
@@ -3629,7 +3629,8 @@
         const sel = document.getElementById('prod-cat-select');
         const inp = document.getElementById('prod-cat');
         if (!sel || !inp) return;
-        sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
+        sel.innerHTML = '<option value="">Selecciona una categoría...</option>' +
+          cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
           '<option value="__NEW__">+ Nueva categoría...</option>';
         if (selectedCat && cats.includes(selectedCat)) {
           sel.value = selectedCat;
@@ -3639,14 +3640,10 @@
           sel.value = '__NEW__';
           inp.value = selectedCat;
           inp.classList.remove('hidden');
-        } else if (cats.length > 0) {
-          sel.value = cats[0];
-          inp.value = cats[0];
-          inp.classList.add('hidden');
         } else {
-          sel.value = '__NEW__';
+          sel.value = '';
           inp.value = '';
-          inp.classList.remove('hidden');
+          inp.classList.add('hidden');
         }
       }
 
@@ -5256,6 +5253,9 @@
           inp.value = '';
           inp.classList.remove('hidden');
           inp.focus();
+        } else if (!e.target.value) {
+          inp.value = '';
+          inp.classList.add('hidden');
         } else {
           inp.value = e.target.value;
           inp.classList.add('hidden');
@@ -5264,6 +5264,12 @@
 
       document.getElementById('product-form').addEventListener('submit', e => {
         e.preventDefault();
+        const chosenCat = (document.getElementById('prod-cat').value || '').trim();
+        if (!chosenCat) {
+          showToast('Elige o escribe una categoría para el producto');
+          document.getElementById('prod-cat-select')?.focus();
+          return;
+        }
         const id = document.getElementById('prod-id').value;
         const cleanVariants = modalVariants.filter(v => String(v.name || '').trim() !== '').map(v => ({
           id: v.id,
