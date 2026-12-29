@@ -1505,7 +1505,7 @@
           </div>
           <div>
             <label for="prod-min" class="block text-xs font-medium text-slate-600 mb-1">Stock Mínimo</label>
-            <input id="prod-min" type="number" min="0" required value="5"
+            <input id="prod-min" type="number" min="0" required value="0"
               class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
@@ -3663,7 +3663,7 @@
         updatePackHint();
         updateWholesaleHint();
         document.getElementById('prod-stock').value = prod ? getProductStock(prod) : 0;
-        document.getElementById('prod-min').value = prod ? prod.minStock : 5;
+        document.getElementById('prod-min').value = prod ? prod.minStock : 0;
         updateProdImagePreview(prod && prod.image ? prod.image : '');
         document.getElementById('prod-image-file').value = '';
         document.getElementById('prod-show-store').checked = prod ? (prod.showInStore !== false) : true;
