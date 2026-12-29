@@ -3463,8 +3463,18 @@
         }
 
         const totalUnits = state.products.reduce((s, p) => s + getProductStock(p), 0);
-        const totalCostVal = state.products.reduce((s, p) => s + getProductStock(p) * (Number(p.cost) || 0), 0);
-        const totalSaleVal = state.products.reduce((s, p) => s + getProductStock(p) * (Number(p.price) || 0), 0);
+        const totalCostVal = state.products.reduce((s, p) => {
+          if (Array.isArray(p.variants) && p.variants.length > 0) {
+            return s + p.variants.reduce((vs, v) => vs + (Number(v.stock) || 0) * ((Number(v.cost) > 0) ? Number(v.cost) : (Number(p.cost) || 0)), 0);
+          }
+          return s + getProductStock(p) * (Number(p.cost) || 0);
+        }, 0);
+        const totalSaleVal = state.products.reduce((s, p) => {
+          if (Array.isArray(p.variants) && p.variants.length > 0) {
+            return s + p.variants.reduce((vs, v) => vs + (Number(v.stock) || 0) * ((Number(v.price) > 0) ? Number(v.price) : (Number(p.price) || 0)), 0);
+          }
+          return s + getProductStock(p) * (Number(p.price) || 0);
+        }, 0);
         const totalPotProfit = totalSaleVal - totalCostVal;
         const lowCount = state.products.filter(p => getProductStock(p) <= p.minStock).length;
 
@@ -3552,11 +3562,16 @@
                   <i data-lucide="scan-barcode" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
-              <input data-var-idx="${idx}" data-var-field="price" type="number" min="0" placeholder="Precio" value="${v.price}"
-                class="col-span-2 px-2 py-1 bg-white border border-slate-200 rounded-lg text-right" />
+              <input data-var-idx="${idx}" data-var-field="price" type="number" min="0" placeholder="Venta $" value="${v.price || ''}"
+                class="col-span-2 px-2 py-1 bg-white border border-slate-200 rounded-lg text-right" title="Precio venta variante ($)" />
               <input data-var-idx="${idx}" data-var-field="stock" type="number" min="0" placeholder="Stock" value="${v.stock}"
-                class="col-span-2 px-2 py-1 bg-white border border-slate-200 rounded-lg text-right" />
+                class="col-span-2 px-2 py-1 bg-white border border-slate-200 rounded-lg text-right" title="Stock variante" />
               <button type="button" data-var-del="${idx}" class="col-span-1 text-rose-600 font-bold text-center">×</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-[10px] font-medium text-slate-500 whitespace-nowrap">Costo variante (opc.):</label>
+              <input data-var-idx="${idx}" data-var-field="cost" type="number" min="0" placeholder="Usa costo general si queda vacío" value="${v.cost ? v.cost : ''}"
+                class="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px]" title="Costo opcional de esta variante ($)" />
             </div>
             <div class="grid grid-cols-5 gap-1.5 items-center pt-1 border-t border-slate-200/70">
               <input data-var-idx="${idx}" data-var-field="wholesaleMin" type="number" min="0" placeholder="T1 desde" value="${v.wholesaleMin || ''}"
@@ -5312,7 +5327,7 @@
         if (idx === undefined || !field) return;
         const v = modalVariants[Number(idx)];
         if (!v) return;
-        const numFields = ['price', 'stock', 'wholesaleMin', 'wholesaleMax', 'wholesalePrice', 'wholesaleMin2', 'wholesalePrice2'];
+        const numFields = ['cost', 'price', 'stock', 'wholesaleMin', 'wholesaleMax', 'wholesalePrice', 'wholesaleMin2', 'wholesalePrice2'];
         v[field] = numFields.includes(field) ? (Number(e.target.value) || 0) : e.target.value;
         if (field === 'stock') {
           document.getElementById('prod-stock').value = modalVariants.reduce((s, x) => s + (Number(x.stock) || 0), 0);
