@@ -337,9 +337,14 @@
           <h2 class="text-xl font-bold text-slate-900">Inventario de Productos</h2>
           <p class="text-sm text-slate-500">Administra precios, costos, márgenes y alertas de stock mínimo.</p>
         </div>
-        <button id="add-product-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
-          <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Producto
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="inv-privacy-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-xs transition">
+            <i data-lucide="eye-off" class="w-4 h-4"></i> <span id="inv-privacy-label">Ocultar costos (RRSS)</span>
+          </button>
+          <button id="add-product-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Producto
+          </button>
+        </div>
       </div>
 
       <!-- KPIs -->
@@ -352,7 +357,7 @@
           <p class="text-xs font-medium text-slate-500">Unidades en Stock</p>
           <p id="inv-kpi-units" class="text-2xl font-bold text-slate-900 mt-1">0</p>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div id="inv-kpi-cost-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Valorizado al Costo</p>
           <p id="inv-kpi-cost" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
         </div>
@@ -410,9 +415,9 @@
                 <th class="px-4 py-3">SKU</th>
                 <th class="px-4 py-3">Producto</th>
                 <th class="px-4 py-3">Categoría</th>
-                <th class="px-4 py-3 text-right">Costo</th>
+                <th id="inv-th-cost" class="px-4 py-3 text-right">Costo</th>
                 <th class="px-4 py-3 text-right">Venta</th>
-                <th class="px-4 py-3 text-right">Margen</th>
+                <th id="inv-th-margin" class="px-4 py-3 text-right">Margen</th>
                 <th class="px-4 py-3 text-center">Stock</th>
                 <th class="px-4 py-3 text-center">Tienda Web</th>
                 <th class="px-4 py-3 text-right">Acciones</th>
@@ -3379,7 +3384,29 @@
       }
 
       // ---- RENDER INVENTORY ----
+      let invHideCosts = false;
+      try { invHideCosts = localStorage.getItem('jalu_inv_hide_costs') === '1'; } catch (e) {}
+
+      function applyInvPrivacyUI() {
+        const btn = document.getElementById('inv-privacy-btn');
+        const lbl = document.getElementById('inv-privacy-label');
+        if (btn && lbl) {
+          if (invHideCosts) {
+            btn.className = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 text-xs sm:text-sm font-semibold shadow-xs transition';
+            lbl.textContent = 'Modo RRSS: Costos ocultos';
+          } else {
+            btn.className = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-xs transition';
+            lbl.textContent = 'Ocultar costos (RRSS)';
+          }
+        }
+        document.getElementById('inv-kpi-cost-card')?.classList.toggle('hidden', invHideCosts);
+        document.getElementById('inv-kpi-profit')?.classList.toggle('hidden', invHideCosts);
+        document.getElementById('inv-th-cost')?.classList.toggle('hidden', invHideCosts);
+        document.getElementById('inv-th-margin')?.classList.toggle('hidden', invHideCosts);
+      }
+
       function renderInventory() {
+        applyInvPrivacyUI();
         const search = document.getElementById('inv-search').value.trim().toLowerCase();
         const lowOnly = document.getElementById('inv-low-only').checked;
         const catSel = document.getElementById('inv-cat-filter');
@@ -3432,7 +3459,7 @@
 
         const tbody = document.getElementById('inv-table-body');
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">No hay productos que coincidan.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="${invHideCosts ? 7 : 9}" class="px-4 py-8 text-center text-slate-400">No hay productos que coincidan.</td></tr>`;
           return;
         }
         tbody.innerHTML = filtered.map(p => {
@@ -3448,9 +3475,9 @@
               <td class="px-4 py-3 text-xs text-slate-500 font-mono">${escapeHtml(p.sku)}</td>
               <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(p.name)}${varSummary}</td>
               <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(p.category)}</td>
-              <td class="px-4 py-3 text-right text-slate-600">${fmtMoney(p.cost)}</td>
+              <td class="px-4 py-3 text-right text-slate-600 ${invHideCosts ? 'hidden' : ''}">${fmtMoney(p.cost)}</td>
               <td class="px-4 py-3 text-right font-semibold text-slate-900">${fmtMoney(p.price)}${formatWholesaleSummary(p) ? `<div class="text-[10px] font-medium text-emerald-700">${formatWholesaleSummary(p)}</div>` : ''}</td>
-              <td class="px-4 py-3 text-right text-xs text-emerald-700 font-medium">${margin}%</td>
+              <td class="px-4 py-3 text-right text-xs text-emerald-700 font-medium ${invHideCosts ? 'hidden' : ''}">${margin}%</td>
               <td class="px-4 py-3 text-center">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${isLow ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">
                   ${totalStock} ${isLow ? '(Bajo)' : ''}
@@ -5111,6 +5138,12 @@
       // Inventory Events
       document.getElementById('inv-search').addEventListener('input', renderInventory);
       document.getElementById('inv-low-only').addEventListener('change', renderInventory);
+      document.getElementById('inv-privacy-btn')?.addEventListener('click', () => {
+        invHideCosts = !invHideCosts;
+        try { localStorage.setItem('jalu_inv_hide_costs', invHideCosts ? '1' : '0'); } catch (e) {}
+        renderInventory();
+        showToast(invHideCosts ? 'Modo RRSS activo: costos y márgenes ocultos' : 'Costos y márgenes visibles');
+      });
       document.getElementById('inv-cat-filter').addEventListener('change', renderInventory);
       document.getElementById('inv-del-cat-btn')?.addEventListener('click', () => {
         const cat = document.getElementById('inv-cat-filter').value;
