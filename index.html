@@ -491,7 +491,7 @@
                 </div>
                 <div>
                   <label for="pur-new-cat" class="block text-xs font-medium text-slate-700 mb-1">Categoría</label>
-                  <input id="pur-new-cat" type="text" placeholder="Ej: Abarrotes"
+                  <input id="pur-new-cat" type="text" placeholder="Ej: Abarrotes" list="existing-categories-list"
                     class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
               </div>
@@ -1409,9 +1409,14 @@
             </div>
           </div>
           <div>
-            <label for="prod-cat" class="block text-xs font-medium text-slate-600 mb-1">Categoría</label>
-            <input id="prod-cat" type="text" required placeholder="Ej: Bebidas"
-              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="prod-cat-select" class="block text-xs font-medium text-slate-600 mb-1">Categoría</label>
+            <select id="prod-cat-select"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="__NEW__">+ Nueva categoría...</option>
+            </select>
+            <input id="prod-cat" type="text" required placeholder="Escribe nueva categoría" list="existing-categories-list"
+              class="hidden mt-1.5 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <datalist id="existing-categories-list"></datalist>
           </div>
         </div>
         <div>
@@ -3385,6 +3390,8 @@
             cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
           selectedCat = cats.includes(curCat) ? curCat : 'ALL';
           catSel.value = selectedCat;
+          const _dl = document.getElementById('existing-categories-list');
+          if (_dl) _dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
         }
         if (pauseCatBtn && showCatBtn) {
           const hasCat = selectedCat !== 'ALL';
@@ -3610,11 +3617,39 @@
         }
       }
 
+      function populateCategoryPickers(selectedCat = '') {
+        const cats = [...new Set((state.products || []).map(p => String(p.category || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+        const dl = document.getElementById('existing-categories-list');
+        if (dl) dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+        const sel = document.getElementById('prod-cat-select');
+        const inp = document.getElementById('prod-cat');
+        if (!sel || !inp) return;
+        sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
+          '<option value="__NEW__">+ Nueva categoría...</option>';
+        if (selectedCat && cats.includes(selectedCat)) {
+          sel.value = selectedCat;
+          inp.value = selectedCat;
+          inp.classList.add('hidden');
+        } else if (selectedCat) {
+          sel.value = '__NEW__';
+          inp.value = selectedCat;
+          inp.classList.remove('hidden');
+        } else if (cats.length > 0) {
+          sel.value = cats[0];
+          inp.value = cats[0];
+          inp.classList.add('hidden');
+        } else {
+          sel.value = '__NEW__';
+          inp.value = '';
+          inp.classList.remove('hidden');
+        }
+      }
+
       function openProductModal(prod = null) {
         document.getElementById('prod-modal-title').textContent = prod ? 'Editar Producto' : 'Nuevo Producto';
         document.getElementById('prod-id').value = prod ? prod.id : '';
         document.getElementById('prod-sku').value = prod ? prod.sku : '';
-        document.getElementById('prod-cat').value = prod ? prod.category : '';
+        populateCategoryPickers(prod ? (prod.category || '') : '');
         document.getElementById('prod-name').value = prod ? prod.name : '';
         document.getElementById('prod-cost').value = prod ? prod.cost : '';
         document.getElementById('prod-price').value = prod ? prod.price : '';
@@ -5189,6 +5224,19 @@
         if (del) {
           modalVariants.splice(Number(del.dataset.varDel), 1);
           renderModalVariants();
+        }
+      });
+
+      document.getElementById('prod-cat-select')?.addEventListener('change', e => {
+        const inp = document.getElementById('prod-cat');
+        if (!inp) return;
+        if (e.target.value === '__NEW__') {
+          inp.value = '';
+          inp.classList.remove('hidden');
+          inp.focus();
+        } else {
+          inp.value = e.target.value;
+          inp.classList.add('hidden');
         }
       });
 
