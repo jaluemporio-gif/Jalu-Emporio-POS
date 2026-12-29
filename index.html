@@ -469,9 +469,14 @@
           </h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
-              <label for="pur-supplier" class="block text-xs font-medium text-slate-600 mb-1">Dónde se compró (Tienda / Proveedor)</label>
-              <input id="pur-supplier" type="text" placeholder="Ej: Mayorista 10, Distribuidora Central..."
-                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label for="pur-supplier-select" class="block text-xs font-medium text-slate-600 mb-1">Dónde se compró (Tienda / Proveedor)</label>
+              <select id="pur-supplier-select"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">Selecciona un proveedor...</option>
+                <option value="__NEW__">+ Nuevo proveedor...</option>
+              </select>
+              <input id="pur-supplier" type="text" placeholder="Escribe el nuevo proveedor (Ej: Mayorista 10)..."
+                class="hidden mt-1.5 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
               <label for="pur-date" class="block text-xs font-medium text-slate-600 mb-1">Cuándo se compró</label>
@@ -3855,6 +3860,7 @@
         document.getElementById('pur-range-clear').classList.toggle('hidden', purFilter.preset === 'all');
         const filteredPurchases = state.purchases.filter(p => matchesDateFilter(p.date, purFilter));
 
+        populatePurchaseSuppliers(true);
         document.getElementById('pur-count-label').textContent = filteredPurchases.length + ' registros';
         const histBody = document.getElementById('pur-history-body');
         if (filteredPurchases.length === 0) {
@@ -3875,6 +3881,35 @@
               </tr>
             `;
           }).join('');
+        }
+      }
+
+      function populatePurchaseSuppliers(preserveCurrent = false) {
+        const sel = document.getElementById('pur-supplier-select');
+        const inp = document.getElementById('pur-supplier');
+        if (!sel || !inp) return;
+        const prevSel = preserveCurrent ? sel.value : '';
+        const prevInp = preserveCurrent ? inp.value : '';
+        const suppliers = [...new Set(
+          (state.purchases || [])
+            .map(p => String(p.supplier || '').trim())
+            .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'es'));
+        sel.innerHTML = '<option value="">Selecciona un proveedor...</option>' +
+          suppliers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('') +
+          '<option value="__NEW__">+ Nuevo proveedor...</option>';
+        if (preserveCurrent && prevSel === '__NEW__') {
+          sel.value = '__NEW__';
+          inp.value = prevInp;
+          inp.classList.remove('hidden');
+        } else if (preserveCurrent && prevSel && suppliers.includes(prevSel)) {
+          sel.value = prevSel;
+          inp.value = prevSel;
+          inp.classList.add('hidden');
+        } else {
+          sel.value = '';
+          inp.value = '';
+          inp.classList.add('hidden');
         }
       }
 
@@ -5529,9 +5564,36 @@
           renderPurchases();
         }
       });
+      document.getElementById('pur-supplier-select')?.addEventListener('change', e => {
+        const inp = document.getElementById('pur-supplier');
+        if (!inp) return;
+        if (e.target.value === '__NEW__') {
+          inp.value = '';
+          inp.classList.remove('hidden');
+          inp.focus();
+        } else if (!e.target.value) {
+          inp.value = '';
+          inp.classList.add('hidden');
+        } else {
+          inp.value = e.target.value;
+          inp.classList.add('hidden');
+        }
+      });
+
       document.getElementById('pur-save-btn').addEventListener('click', () => {
         if (!purchaseDraft.length) return;
-        const supplier = document.getElementById('pur-supplier').value.trim() || 'Proveedor General';
+        const supplierSel = document.getElementById('pur-supplier-select');
+        const supplierInp = document.getElementById('pur-supplier');
+        const supplier = (supplierInp ? supplierInp.value : '').trim();
+        if (!supplier) {
+          showToast('Elige o agrega un proveedor para guardar la compra');
+          if (supplierSel && supplierSel.value === '__NEW__' && supplierInp) {
+            supplierInp.focus();
+          } else if (supplierSel) {
+            supplierSel.focus();
+          }
+          return;
+        }
         const docNumber = document.getElementById('pur-doc').value.trim();
         const dateVal = document.getElementById('pur-date').value;
         const purchaseIso = dateVal ? new Date(dateVal + 'T12:00:00').toISOString() : new Date().toISOString();
@@ -5576,7 +5638,11 @@
           items: purchaseDraft.map(i => ({ productId: i.productId, name: i.name, qty: i.qty, cost: i.cost }))
         });
         purchaseDraft = [];
-        document.getElementById('pur-supplier').value = '';
+        if (supplierSel) supplierSel.value = '';
+        if (supplierInp) {
+          supplierInp.value = '';
+          supplierInp.classList.add('hidden');
+        }
         document.getElementById('pur-doc').value = '';
         saveState();
         renderPurchases();
