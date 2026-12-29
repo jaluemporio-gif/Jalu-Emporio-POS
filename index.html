@@ -391,6 +391,9 @@
           <button id="inv-show-cat-btn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition whitespace-nowrap">
             Activar cat. en web
           </button>
+          <button id="inv-del-cat-btn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition whitespace-nowrap">
+            Eliminar categoría
+          </button>
         </div>
         <label class="inline-flex items-center gap-2 text-sm text-slate-700 px-2 cursor-pointer select-none">
           <input id="inv-low-only" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
@@ -3393,6 +3396,7 @@
           const _dl = document.getElementById('existing-categories-list');
           if (_dl) _dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
         }
+        const delCatBtn = document.getElementById('inv-del-cat-btn');
         if (pauseCatBtn && showCatBtn) {
           const hasCat = selectedCat !== 'ALL';
           const catProds = hasCat ? state.products.filter(p => p.category === selectedCat) : [];
@@ -3400,6 +3404,7 @@
           const anyPaused = catProds.some(p => p.showInStore === false);
           pauseCatBtn.classList.toggle('hidden', !(hasCat && anyVisible));
           showCatBtn.classList.toggle('hidden', !(hasCat && anyPaused));
+          if (delCatBtn) delCatBtn.classList.toggle('hidden', !(hasCat && selectedCat !== 'General'));
         }
 
         const totalUnits = state.products.reduce((s, p) => s + getProductStock(p), 0);
@@ -5110,6 +5115,23 @@
       document.getElementById('inv-search').addEventListener('input', renderInventory);
       document.getElementById('inv-low-only').addEventListener('change', renderInventory);
       document.getElementById('inv-cat-filter').addEventListener('change', renderInventory);
+      document.getElementById('inv-del-cat-btn')?.addEventListener('click', () => {
+        const cat = document.getElementById('inv-cat-filter').value;
+        if (!cat || cat === 'ALL' || cat === 'General') return;
+        const affected = state.products.filter(p => p.category === cat);
+        openConfirm(
+          'Eliminar categoría',
+          `¿Eliminar la categoría "${cat}"? Los ${affected.length} producto(s) que estaban en ella pasarán a "General" (no se borra ningún producto ni su stock).`,
+          () => {
+            affected.forEach(p => { p.category = 'General'; });
+            document.getElementById('inv-cat-filter').value = 'ALL';
+            saveState();
+            renderInventory();
+            renderPOS();
+            showToast(`Categoría "${cat}" eliminada (movidos a General)`);
+          }
+        );
+      });
       document.getElementById('inv-pause-cat-btn').addEventListener('click', () => {
         const cat = document.getElementById('inv-cat-filter').value;
         if (!cat || cat === 'ALL') return;
