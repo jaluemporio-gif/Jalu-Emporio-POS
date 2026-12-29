@@ -338,9 +338,26 @@
           <p class="text-sm text-slate-500">Administra precios, costos, márgenes y alertas de stock mínimo.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="inv-privacy-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-xs transition">
-            <i data-lucide="eye-off" class="w-4 h-4"></i> <span id="inv-privacy-label">Ocultar costos (RRSS)</span>
-          </button>
+          <div id="inv-cols-wrap" class="relative">
+            <button id="inv-cols-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-xs transition">
+              <i data-lucide="columns-3" class="w-4 h-4"></i> <span id="inv-cols-label">Columnas</span>
+            </button>
+            <div id="inv-cols-menu" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-2xl shadow-lg p-3 z-30 space-y-1.5 text-xs">
+              <p class="font-semibold text-slate-800 pb-1 border-b border-slate-100">Columnas visibles</p>
+              <label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" data-inv-col="sku" checked class="w-3.5 h-3.5 rounded text-emerald-600" /> SKU</label>
+              <label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" data-inv-col="category" checked class="w-3.5 h-3.5 rounded text-emerald-600" /> Categoría</label>
+              <label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" data-inv-col="cost" checked class="w-3.5 h-3.5 rounded text-emerald-600" /> Costo</label>
+              <label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" data-inv-col="price" checked class="w-3.5 h-3.5 rounded text-emerald-600" /> Venta</label>
+              <label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" data-inv-col="margin" checked class="w-3.5 h-3.5 rounded text-emerald-600" /> Margen</label>
+              <label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" data-inv-col="stock" checked class="w-3.5 h-3.5 rounded text-emerald-600" /> Stock</label>
+              <label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" data-inv-col="web" checked class="w-3.5 h-3.5 rounded text-emerald-600" /> Tienda Web</label>
+              <label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" data-inv-col="actions" checked class="w-3.5 h-3.5 rounded text-emerald-600" /> Acciones</label>
+              <div class="pt-1.5 mt-1 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button id="inv-cols-rrss" type="button" class="text-[11px] font-semibold text-purple-700 hover:underline">Preset RRSS</button>
+                <button id="inv-cols-all" type="button" class="text-[11px] font-semibold text-emerald-700 hover:underline">Mostrar todas</button>
+              </div>
+            </div>
+          </div>
           <button id="add-product-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
             <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Producto
           </button>
@@ -412,15 +429,15 @@
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
-                <th class="px-4 py-3">SKU</th>
+                <th data-inv-th="sku" class="px-4 py-3">SKU</th>
                 <th class="px-4 py-3">Producto</th>
-                <th class="px-4 py-3">Categoría</th>
-                <th id="inv-th-cost" class="px-4 py-3 text-right">Costo</th>
-                <th class="px-4 py-3 text-right">Venta</th>
-                <th id="inv-th-margin" class="px-4 py-3 text-right">Margen</th>
-                <th class="px-4 py-3 text-center">Stock</th>
-                <th class="px-4 py-3 text-center">Tienda Web</th>
-                <th class="px-4 py-3 text-right">Acciones</th>
+                <th data-inv-th="category" class="px-4 py-3">Categoría</th>
+                <th data-inv-th="cost" class="px-4 py-3 text-right">Costo</th>
+                <th data-inv-th="price" class="px-4 py-3 text-right">Venta</th>
+                <th data-inv-th="margin" class="px-4 py-3 text-right">Margen</th>
+                <th data-inv-th="stock" class="px-4 py-3 text-center">Stock</th>
+                <th data-inv-th="web" class="px-4 py-3 text-center">Tienda Web</th>
+                <th data-inv-th="actions" class="px-4 py-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody id="inv-table-body" class="divide-y divide-slate-100">
@@ -3384,29 +3401,40 @@
       }
 
       // ---- RENDER INVENTORY ----
-      let invHideCosts = false;
-      try { invHideCosts = localStorage.getItem('jalu_inv_hide_costs') === '1'; } catch (e) {}
+      let invHiddenCols = [];
+      try {
+        const savedCols = JSON.parse(localStorage.getItem('jalu_inv_hidden_cols') || '[]');
+        if (Array.isArray(savedCols)) invHiddenCols = savedCols;
+      } catch (e) {}
+      const isColHidden = (col) => invHiddenCols.includes(col);
+      function saveInvHiddenCols() {
+        try { localStorage.setItem('jalu_inv_hidden_cols', JSON.stringify(invHiddenCols)); } catch (e) {}
+      }
 
-      function applyInvPrivacyUI() {
-        const btn = document.getElementById('inv-privacy-btn');
-        const lbl = document.getElementById('inv-privacy-label');
-        if (btn && lbl) {
-          if (invHideCosts) {
-            btn.className = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 text-xs sm:text-sm font-semibold shadow-xs transition';
-            lbl.textContent = 'Modo RRSS: Costos ocultos';
-          } else {
-            btn.className = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-xs transition';
-            lbl.textContent = 'Ocultar costos (RRSS)';
-          }
+      function applyInvColsUI() {
+        const hideCost = isColHidden('cost');
+        const hideMargin = isColHidden('margin');
+        const hiddenCount = invHiddenCols.length;
+        const lbl = document.getElementById('inv-cols-label');
+        const btn = document.getElementById('inv-cols-btn');
+        if (lbl && btn) {
+          lbl.textContent = hiddenCount > 0 ? `Columnas (${hiddenCount} ocultas)` : 'Columnas';
+          btn.className = hiddenCount > 0
+            ? 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 text-xs sm:text-sm font-semibold shadow-xs transition'
+            : 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-xs transition';
         }
-        document.getElementById('inv-kpi-cost-card')?.classList.toggle('hidden', invHideCosts);
-        document.getElementById('inv-kpi-profit')?.classList.toggle('hidden', invHideCosts);
-        document.getElementById('inv-th-cost')?.classList.toggle('hidden', invHideCosts);
-        document.getElementById('inv-th-margin')?.classList.toggle('hidden', invHideCosts);
+        document.querySelectorAll('[data-inv-col]').forEach(cb => {
+          cb.checked = !isColHidden(cb.dataset.invCol);
+        });
+        document.querySelectorAll('[data-inv-th]').forEach(th => {
+          th.classList.toggle('hidden', isColHidden(th.dataset.invTh));
+        });
+        document.getElementById('inv-kpi-cost-card')?.classList.toggle('hidden', hideCost);
+        document.getElementById('inv-kpi-profit')?.classList.toggle('hidden', hideCost || hideMargin);
       }
 
       function renderInventory() {
-        applyInvPrivacyUI();
+        applyInvColsUI();
         const search = document.getElementById('inv-search').value.trim().toLowerCase();
         const lowOnly = document.getElementById('inv-low-only').checked;
         const catSel = document.getElementById('inv-cat-filter');
@@ -3459,7 +3487,7 @@
 
         const tbody = document.getElementById('inv-table-body');
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="${invHideCosts ? 7 : 9}" class="px-4 py-8 text-center text-slate-400">No hay productos que coincidan.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="${Math.max(1, 9 - invHiddenCols.length)}" class="px-4 py-8 text-center text-slate-400">No hay productos que coincidan.</td></tr>`;
           return;
         }
         tbody.innerHTML = filtered.map(p => {
@@ -3472,25 +3500,25 @@
             : '';
           return `
             <tr class="hover:bg-slate-50/80 ${inWeb ? '' : 'opacity-70'}">
-              <td class="px-4 py-3 text-xs text-slate-500 font-mono">${escapeHtml(p.sku)}</td>
+              <td class="px-4 py-3 text-xs text-slate-500 font-mono ${isColHidden('sku') ? 'hidden' : ''}">${escapeHtml(p.sku)}</td>
               <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(p.name)}${varSummary}</td>
-              <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(p.category)}</td>
-              <td class="px-4 py-3 text-right text-slate-600 ${invHideCosts ? 'hidden' : ''}">${fmtMoney(p.cost)}</td>
-              <td class="px-4 py-3 text-right font-semibold text-slate-900">${fmtMoney(p.price)}${formatWholesaleSummary(p) ? `<div class="text-[10px] font-medium text-emerald-700">${formatWholesaleSummary(p)}</div>` : ''}</td>
-              <td class="px-4 py-3 text-right text-xs text-emerald-700 font-medium ${invHideCosts ? 'hidden' : ''}">${margin}%</td>
-              <td class="px-4 py-3 text-center">
+              <td class="px-4 py-3 text-xs text-slate-600 ${isColHidden('category') ? 'hidden' : ''}">${escapeHtml(p.category)}</td>
+              <td class="px-4 py-3 text-right text-slate-600 ${isColHidden('cost') ? 'hidden' : ''}">${fmtMoney(p.cost)}</td>
+              <td class="px-4 py-3 text-right font-semibold text-slate-900 ${isColHidden('price') ? 'hidden' : ''}">${fmtMoney(p.price)}${formatWholesaleSummary(p) ? `<div class="text-[10px] font-medium text-emerald-700">${formatWholesaleSummary(p)}</div>` : ''}</td>
+              <td class="px-4 py-3 text-right text-xs text-emerald-700 font-medium ${isColHidden('margin') ? 'hidden' : ''}">${margin}%</td>
+              <td class="px-4 py-3 text-center ${isColHidden('stock') ? 'hidden' : ''}">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${isLow ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">
                   ${totalStock} ${isLow ? '(Bajo)' : ''}
                 </span>
               </td>
-              <td class="px-4 py-3 text-center whitespace-nowrap">
+              <td class="px-4 py-3 text-center whitespace-nowrap ${isColHidden('web') ? 'hidden' : ''}">
                 <button type="button" data-toggle-web="${p.id}"
                   title="${inWeb ? 'Pausar este producto en la tienda web' : 'Volver a mostrar este producto en la tienda web'}"
                   class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition border ${inWeb ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">
                   ${inWeb ? 'En web' : 'Pausado'}
                 </button>
               </td>
-              <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <td class="px-4 py-3 text-right whitespace-nowrap space-x-1 ${isColHidden('actions') ? 'hidden' : ''}">
                 <button data-edit-prod="${p.id}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">Editar</button>
                 <button data-del-prod="${p.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium">Eliminar</button>
               </td>
@@ -5138,11 +5166,36 @@
       // Inventory Events
       document.getElementById('inv-search').addEventListener('input', renderInventory);
       document.getElementById('inv-low-only').addEventListener('change', renderInventory);
-      document.getElementById('inv-privacy-btn')?.addEventListener('click', () => {
-        invHideCosts = !invHideCosts;
-        try { localStorage.setItem('jalu_inv_hide_costs', invHideCosts ? '1' : '0'); } catch (e) {}
+      document.getElementById('inv-cols-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('inv-cols-menu')?.classList.toggle('hidden');
+      });
+      document.addEventListener('click', e => {
+        const wrap = document.getElementById('inv-cols-wrap');
+        if (wrap && !wrap.contains(e.target)) {
+          document.getElementById('inv-cols-menu')?.classList.add('hidden');
+        }
+      });
+      document.getElementById('inv-cols-menu')?.addEventListener('change', e => {
+        const cb = e.target.closest('[data-inv-col]');
+        if (!cb) return;
+        const col = cb.dataset.invCol;
+        if (cb.checked) invHiddenCols = invHiddenCols.filter(c => c !== col);
+        else if (!invHiddenCols.includes(col)) invHiddenCols.push(col);
+        saveInvHiddenCols();
         renderInventory();
-        showToast(invHideCosts ? 'Modo RRSS activo: costos y márgenes ocultos' : 'Costos y márgenes visibles');
+      });
+      document.getElementById('inv-cols-rrss')?.addEventListener('click', () => {
+        invHiddenCols = ['cost', 'margin'];
+        saveInvHiddenCols();
+        renderInventory();
+        showToast('Preset RRSS aplicado: Costo y Margen ocultos');
+      });
+      document.getElementById('inv-cols-all')?.addEventListener('click', () => {
+        invHiddenCols = [];
+        saveInvHiddenCols();
+        renderInventory();
+        showToast('Todas las columnas visibles');
       });
       document.getElementById('inv-cat-filter').addEventListener('change', renderInventory);
       document.getElementById('inv-del-cat-btn')?.addEventListener('click', () => {
