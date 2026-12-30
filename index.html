@@ -2210,17 +2210,36 @@
       let webOrders = [];
       let isApplyingRemote = false;
 
-try {
+      try {
     if (window.firebase && firebase.apps) {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         fbAuth = firebase.auth();
         fbDb = firebase.firestore();
         fbDb.settings({
-            experimentalForceLongPolling: true
+            experimentalForceLongPolling: true,
+            merge: true
         });
     }
 } catch (e) {}
 
+async function uploadPhotoToCloudinary(file) {
+  const CLOUD_NAME = 'xkc35kbl'; // <-- pega aquí tu Cloud name de Cloudinary
+  const UPLOAD_PRESET = 'Jalu POS';   // <-- el nombre de tu preset Unsigned
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', UPLOAD_PRESET);
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+    method: 'POST',
+    body: formData
+  });
+
+  if (!res.ok) throw new Error('Error al subir imagen a Cloudinary');
+  const data = await res.json();
+  return data.secure_url;
+}
+      
       function updateCloudUI() {
         const hdrBtn = document.getElementById('cloud-auth-btn');
         const hdrLbl = document.getElementById('cloud-auth-label');
@@ -3719,40 +3738,10 @@ try {
         }
       }
 
-      function compressImageFile(file, maxSide = 420, quality = 0.65) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = reject;
-          reader.onload = () => {
-            const img = new Image();
-            img.onerror = reject;
-            img.onload = () => {
-              let w = img.width;
-              let h = img.height;
-              if (w > maxSide || h > maxSide) {
-                if (w >= h) {
-                  h = Math.round((h * maxSide) / w);
-                  w = maxSide;
-                } else {
-                  w = Math.round((w * maxSide) / h);
-                  h = maxSide;
-                }
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.src = reader.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
+      async function compressImageFile(file, maxSide = 420, quality = 0.65) {
+    return await uploadPhotoToCloudinary(file);
+}
+              
       let modalWholesaleTiers = [{ min: '', max: '', price: '' }];
 
       function renderModalWholesaleTiers() {
