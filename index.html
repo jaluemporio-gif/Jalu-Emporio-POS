@@ -2210,13 +2210,16 @@
       let webOrders = [];
       let isApplyingRemote = false;
 
-      try {
-        if (window.firebase && firebase.apps) {
-          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-          fbAuth = firebase.auth();
-          fbDb = firebase.firestore();
-        }
-      } catch (e) {}
+try {
+    if (window.firebase && firebase.apps) {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbDb.settings({
+            experimentalForceLongPolling: true
+        });
+    }
+} catch (e) {}
 
       function updateCloudUI() {
         const hdrBtn = document.getElementById('cloud-auth-btn');
